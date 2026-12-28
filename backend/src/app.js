@@ -20,6 +20,8 @@ import patientRoutes from './modules/patients/patients.routes.js'
 
 import sessionRoutes from './modules/sessions/sessions.routes.js'
 
+import appointmentRoutes from './modules/appointments/appointments.routes.js'
+
 const app = express()
 
 app.disable('x-powered-by')
@@ -58,6 +60,7 @@ app.get('/api/health', async (req, res) => {
 })
 
 app.use('/api/auth', authRoutes)
+app.use('/api/appointments', appointmentRoutes)
 app.use('/api/sessions', sessionRoutes)
 app.use('/api/patients', patientRoutes)
 app.use('/api/doctors', doctorRoutes)
