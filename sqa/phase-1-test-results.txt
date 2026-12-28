@@ -1,0 +1,32 @@
+
+> backend@1.0.0 test
+> vitest run --reporter=verbose
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/kabbo/projects/mediflow/backend[39m
+
+[90mstdout[2m | tests/auth.test.js
+[22m[39m[SQA] Using isolated mediflow_test database
+
+[90mstderr[2m | tests/auth.test.js
+[22m[39m◇ injected env (6) from .env
+
+ [32m✓[39m tests/auth.test.js[2m > [22mMediFlow Authentication[2m > [22mTC-01: connects to PostgreSQL successfully[32m 49[2mms[22m[39m
+ [32m✓[39m tests/auth.test.js[2m > [22mMediFlow Authentication[2m > [22mTC-02: allows valid patient login[33m 307[2mms[22m[39m
+ [32m✓[39m tests/auth.test.js[2m > [22mMediFlow Authentication[2m > [22mTC-03: does not expose password hashes[33m 310[2mms[22m[39m
+ [32m✓[39m tests/auth.test.js[2m > [22mMediFlow Authentication[2m > [22mTC-04: rejects incorrect passwords[33m 335[2mms[22m[39m
+ [32m✓[39m tests/auth.test.js[2m > [22mMediFlow Authentication[2m > [22mTC-05: rejects invalid email input[32m 5[2mms[22m[39m
+ [32m✓[39m tests/auth.test.js[2m > [22mMediFlow Authentication[2m > [22mTC-06: rejects unauthenticated access[32m 4[2mms[22m[39m
+ [32m✓[39m tests/auth.test.js[2m > [22mMediFlow Authentication[2m > [22mTC-07: rejects invalid JWT tokens[32m 3[2mms[22m[39m
+ [32m✓[39m tests/auth.test.js[2m > [22mMediFlow Authentication[2m > [22mTC-08: returns authenticated user profile[33m 352[2mms[22m[39m
+ [32m✓[39m tests/auth.test.js[2m > [22mMediFlow Role-Based Authorization[2m > [22mTC-09: prevents patient access to admin APIs[32m 295[2mms[22m[39m
+ [32m✓[39m tests/auth.test.js[2m > [22mMediFlow Role-Based Authorization[2m > [22mTC-10: allows admin access to admin APIs[32m 286[2mms[22m[39m
+ [32m✓[39m tests/auth.test.js[2m > [22mMediFlow Role-Based Authorization[2m > [22mTC-11: allows doctor access to doctor APIs[32m 289[2mms[22m[39m
+ [32m✓[39m tests/auth.test.js[2m > [22mMediFlow Role-Based Authorization[2m > [22mTC-12: allows receptionist access to reception APIs[32m 275[2mms[22m[39m
+ [32m✓[39m tests/auth.test.js[2m > [22mMediFlow Role-Based Authorization[2m > [22mTC-13: prevents receptionist access to doctor APIs[32m 274[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m13 passed[39m[22m[90m (13)[39m
+[2m   Start at [22m 00:11:14
+[2m   Duration [22m 3.22s[2m (tests 90%, import 8%, transform 1%)[22m
+

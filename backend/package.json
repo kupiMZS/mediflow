@@ -12,7 +12,9 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
-    "db:version": "prisma -v"
+    "db:version": "prisma -v",
+    "test:db:migrate": "node scripts/test-db.js migrate",
+    "test:db:seed": "node scripts/test-db.js seed"
   },
   "keywords": [],
   "author": "",
