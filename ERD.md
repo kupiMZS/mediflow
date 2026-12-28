@@ -189,4 +189,3 @@ backend/prisma/schema.prisma
 Database migration history is available in:
 
 backend/prisma/migrations/
-

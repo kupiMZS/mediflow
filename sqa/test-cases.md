@@ -81,4 +81,3 @@ were verified using PostgreSQL metadata.
 - Queue state transitions
 - Branch-level access control
 - Real-time event authorization
-

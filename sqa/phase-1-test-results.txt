@@ -29,4 +29,3 @@
 [2m      Tests [22m [1m[32m13 passed[39m[22m[90m (13)[39m
 [2m   Start at [22m 00:11:14
 [2m   Duration [22m 3.22s[2m (tests 90%, import 8%, transform 1%)[22m
-
