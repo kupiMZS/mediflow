@@ -1,6 +1,7 @@
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
+import ApiError from './utils/ApiError.js'
 
 import { env } from './config/env.js'
 import prisma from './config/prisma.js'
@@ -10,6 +11,10 @@ import {
   authenticate,
   authorize,
 } from './middleware/auth.js'
+
+import branchRoutes from './modules/branches/branches.routes.js'
+
+import doctorRoutes from './modules/doctors/doctors.routes.js'
 
 const app = express()
 
@@ -49,6 +54,8 @@ app.get('/api/health', async (req, res) => {
 })
 
 app.use('/api/auth', authRoutes)
+app.use('/api/doctors', doctorRoutes)
+app.use('/api/branches', branchRoutes)
 
 app.get(
   '/api/admin/check',
@@ -105,14 +112,37 @@ app.use((error, req, res, next) => {
     return next(error)
   }
 
-  console.error('Request failed:', error.name)
+  if (error instanceof ApiError) {
+    return res.status(error.status).json({
+      message: error.message,
+      code: error.code,
+    })
+  }
+
+  if (error.code === 'P2002') {
+    return res.status(409).json({
+      message: 'A conflicting record already exists',
+      code: 'DUPLICATE_RECORD',
+    })
+  }
+
+  if (error.code === 'P2025') {
+    return res.status(404).json({
+      message: 'Record not found',
+      code: 'NOT_FOUND',
+    })
+  }
 
   const status =
     error.status >= 400 && error.status < 500
       ? error.status
       : 500
 
-  res.status(status).json({
+  if (status === 500) {
+    console.error('Request failed:', error.name)
+  }
+
+  return res.status(status).json({
     message: status === 500
       ? 'Internal server error'
       : 'Invalid request',
