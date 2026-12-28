@@ -1,3 +1,4 @@
+import { Link as PortalLink } from 'react-router-dom'
 import { Navigate } from 'react-router-dom'
 
 import {
@@ -96,6 +97,41 @@ export default function Dashboard() {
       </aside>
 
       <main className="min-w-0 flex-1">
+      {/* MEDIFLOW_PATIENT_ACTIONS */}
+      {user.role === 'PATIENT' && (
+        <section className="mb-6 grid gap-4 sm:grid-cols-2">
+          <PortalLink
+            to="/patient/book"
+            className="rounded-2xl bg-teal-600 p-5 text-white shadow-sm transition hover:bg-teal-700"
+          >
+            <p className="text-xs font-semibold uppercase tracking-widest text-teal-100">
+              Online booking
+            </p>
+            <h2 className="mt-2 text-xl font-bold">
+              Book an appointment
+            </h2>
+            <p className="mt-2 text-sm text-teal-50">
+              Find a doctor and reserve your consultation.
+            </p>
+          </PortalLink>
+
+          <PortalLink
+            to="/patient/appointments"
+            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-teal-400"
+          >
+            <p className="text-xs font-semibold uppercase tracking-widest text-teal-600">
+              Patient services
+            </p>
+            <h2 className="mt-2 text-xl font-bold text-slate-900">
+              My appointments
+            </h2>
+            <p className="mt-2 text-sm text-slate-500">
+              View serial numbers and manage bookings.
+            </p>
+          </PortalLink>
+        </section>
+      )}
+
 
         <header className="flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-6 py-4 lg:px-10">
 
