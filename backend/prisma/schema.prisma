@@ -1,0 +1,162 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+enum Role {
+  PATIENT
+  RECEPTIONIST
+  DOCTOR
+  ADMIN
+}
+
+enum SessionStatus {
+  OPEN
+  CLOSED
+  CANCELLED
+}
+
+enum AppointmentStatus {
+  BOOKED
+  CHECKED_IN
+  IN_CONSULTATION
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(PATIENT)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  patient       Patient?
+  doctor        Doctor?
+  staffBranches StaffBranch[]
+  notifications Notification[]
+  auditLogs     AuditLog[]
+}
+
+model Patient {
+  id          String   @id @default(uuid())
+  userId      String?  @unique
+  name        String
+  phone       String
+  dateOfBirth DateTime @db.Date
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user         User?         @relation(fields: [userId], references: [id])
+  appointments Appointment[]
+
+  @@index([phone])
+  @@index([name, dateOfBirth])
+}
+
+model Doctor {
+  id             String @id @default(uuid())
+  userId         String @unique
+  specialization String
+
+  user     User      @relation(fields: [userId], references: [id])
+  sessions Session[]
+}
+
+model Branch {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  address   String
+  createdAt DateTime @default(now())
+
+  sessions Session[]
+  staff    StaffBranch[]
+}
+
+model StaffBranch {
+  userId   String
+  branchId String
+
+  user   User   @relation(fields: [userId], references: [id])
+  branch Branch @relation(fields: [branchId], references: [id])
+
+  @@id([userId, branchId])
+}
+
+model Session {
+  id         String        @id @default(uuid())
+  doctorId   String
+  branchId   String
+  startsAt   DateTime      @db.Timestamptz(3)
+  endsAt     DateTime      @db.Timestamptz(3)
+  capacity   Int
+  nextSerial Int           @default(1)
+  status     SessionStatus @default(OPEN)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  doctor       Doctor        @relation(fields: [doctorId], references: [id])
+  branch       Branch        @relation(fields: [branchId], references: [id])
+  appointments Appointment[]
+
+  @@index([branchId, startsAt])
+  @@index([doctorId, startsAt])
+}
+
+model Appointment {
+  id          String            @id @default(uuid())
+  patientId   String
+  sessionId   String
+  serial      Int
+  status      AppointmentStatus @default(BOOKED)
+  checkedInAt DateTime?
+  calledAt    DateTime?
+  completedAt DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  patient Patient @relation(fields: [patientId], references: [id])
+  session Session @relation(fields: [sessionId], references: [id])
+
+  @@unique([sessionId, serial])
+  @@unique([sessionId, patientId])
+  @@index([sessionId, status, serial])
+  @@index([patientId, createdAt])
+}
+
+model Notification {
+  id        String    @id @default(uuid())
+  userId    String
+  title     String
+  message   String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, readAt, createdAt])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  actorId   String
+  action    String
+  entity    String
+  entityId  String?
+  details   Json?
+  createdAt DateTime @default(now())
+
+  actor User @relation(fields: [actorId], references: [id])
+
+  @@index([actorId, createdAt])
+  @@index([entity, entityId])
+}
