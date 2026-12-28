@@ -97,6 +97,47 @@ export default function Dashboard() {
       </aside>
 
       <main className="min-w-0 flex-1">
+      {/* MEDIFLOW_RECEPTION_ACTIONS */}
+      {user.role === 'RECEPTIONIST' && (
+        <section className="mb-6 grid gap-4 sm:grid-cols-2">
+
+          <PortalLink
+            to="/reception/patients"
+            className="rounded-2xl bg-teal-600 p-5 text-white shadow-sm transition hover:bg-teal-700"
+          >
+            <p className="text-xs font-semibold uppercase tracking-widest text-teal-100">
+              Reception services
+            </p>
+
+            <h2 className="mt-2 text-xl font-bold">
+              Patient management
+            </h2>
+
+            <p className="mt-2 text-sm text-teal-50">
+              Find patients, register walk-ins and book consultations.
+            </p>
+          </PortalLink>
+
+          <PortalLink
+            to="/reception/appointments"
+            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-teal-400"
+          >
+            <p className="text-xs font-semibold uppercase tracking-widest text-teal-600">
+              Appointment services
+            </p>
+
+            <h2 className="mt-2 text-xl font-bold text-slate-900">
+              Manage appointments
+            </h2>
+
+            <p className="mt-2 text-sm text-slate-500">
+              View and manage bookings in your assigned branches.
+            </p>
+          </PortalLink>
+
+        </section>
+      )}
+
       {/* MEDIFLOW_PATIENT_ACTIONS */}
       {user.role === 'PATIENT' && (
         <section className="mb-6 grid gap-4 sm:grid-cols-2">

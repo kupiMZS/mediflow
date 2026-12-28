@@ -13,6 +13,9 @@ import Dashboard from './pages/Dashboard'
 import BookAppointment from './pages/patient/BookAppointment'
 import MyAppointments from './pages/patient/MyAppointments'
 
+import PatientManagement from './pages/reception/PatientManagement'
+import AppointmentManagement from './pages/reception/AppointmentManagement'
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -42,6 +45,16 @@ export default function App() {
           <Route
             path="/patient/appointments"
             element={<MyAppointments />}
+          />
+
+          <Route
+            path="/reception/patients"
+            element={<PatientManagement />}
+          />
+
+          <Route
+            path="/reception/appointments"
+            element={<AppointmentManagement />}
           />
 
           <Route

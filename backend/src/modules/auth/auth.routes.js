@@ -10,9 +10,15 @@ import { authenticate } from '../../middleware/auth.js'
 
 const router = Router()
 
+const isE2ETest =
+  process.env.NODE_ENV === 'test' &&
+  process.env.E2E_TEST_MODE === 'true' &&
+  process.env.DATABASE_URL === process.env.TEST_DATABASE_URL &&
+  new URL(process.env.DATABASE_URL).pathname.endsWith('_test')
+
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 15,
+  limit: isE2ETest ? 1000 : 15,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: {

@@ -8,6 +8,7 @@ import {
 
 import {
   HeartPulse,
+  UsersRound,
   LayoutDashboard,
   CalendarPlus,
   CalendarDays,
@@ -20,6 +21,23 @@ import {
 import { useAuth } from '../../context/AuthContext'
 
 const navigation = {
+  RECEPTIONIST: [
+    {
+      label: 'Overview',
+      path: '/dashboard',
+      icon: LayoutDashboard,
+    },
+    {
+      label: 'Patient management',
+      path: '/reception/patients',
+      icon: UsersRound,
+    },
+    {
+      label: 'Appointments',
+      path: '/reception/appointments',
+      icon: CalendarDays,
+    },
+  ],
   PATIENT: [
     {
       label: 'Overview',
