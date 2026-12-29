@@ -6,12 +6,14 @@ import {
 } from 'react-router-dom'
 
 import { AuthProvider } from './context/AuthContext'
+import NotificationProvider from './context/NotificationProvider'
 
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 
 import BookAppointment from './pages/patient/BookAppointment'
 import MyAppointments from './pages/patient/MyAppointments'
+import Notifications from './pages/patient/Notifications'
 
 import PatientManagement from './pages/reception/PatientManagement'
 import AppointmentManagement from './pages/reception/AppointmentManagement'
@@ -23,7 +25,8 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Routes>
+        <NotificationProvider>
+          <Routes>
 
           <Route
             path="/"
@@ -51,6 +54,11 @@ export default function App() {
           />
 
           <Route
+            path="/patient/notifications"
+            element={<Notifications />}
+          />
+
+          <Route
             path="/reception/patients"
             element={<PatientManagement />}
           />
@@ -75,7 +83,8 @@ export default function App() {
             element={<Navigate to="/login" replace />}
           />
 
-        </Routes>
+          </Routes>
+        </NotificationProvider>
       </AuthProvider>
     </BrowserRouter>
   )

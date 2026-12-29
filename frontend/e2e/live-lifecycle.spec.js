@@ -590,13 +590,34 @@ test('LIFE-02: Patient reconnects and recovers a missed queue update',
 
       const connections = []
 
+      const queueTransportIds = new Set()
+
       // Interrupt Socket.IO HTTP polling while retaining
       // normal REST API connectivity.
       await patientPage.route(
         /\/socket\.io\//,
-        route => socketNetworkBlocked
-          ? route.abort()
-          : route.continue()
+        route => {
+          if (socketNetworkBlocked) {
+            return route.abort()
+          }
+
+          const request = route.request()
+
+          if (
+            request.method() === 'POST' &&
+            request.postData()?.includes('"queue:subscribe"')
+          ) {
+            const sid = new URL(
+              request.url()
+            ).searchParams.get('sid')
+
+            if (sid) {
+              queueTransportIds.add(sid)
+            }
+          }
+
+          return route.continue()
+        }
       )
 
       // Proxy the actual WebSocket connection so we can
@@ -618,7 +639,11 @@ test('LIFE-02: Patient reconnects and recovers a missed queue update',
           const connection = {
             client,
             server,
+            sid: new URL(
+              client.url()
+            ).searchParams.get('sid'),
             upgraded: false,
+            queueSubscription: false,
           }
 
           connections.push(connection)
@@ -626,11 +651,18 @@ test('LIFE-02: Patient reconnects and recovers a missed queue update',
           client.onMessage(message => {
             const frame = String(message)
 
+            if (frame === '5') {
+              connection.upgraded = true
+            }
+
             if (
-              frame === '5' ||
               frame.includes('"queue:subscribe"')
             ) {
-              connection.upgraded = true
+              connection.queueSubscription = true
+
+              if (connection.sid) {
+                queueTransportIds.add(connection.sid)
+              }
             }
 
             server.send(message)
@@ -669,11 +701,23 @@ test('LIFE-02: Patient reconnects and recovers a missed queue update',
       )
 
       await expect.poll(() =>
-        connections.some(
-          connection => connection.upgraded
+        connections.some(connection =>
+          connection.upgraded &&
+          (
+            connection.queueSubscription ||
+            queueTransportIds.has(connection.sid)
+          )
         ),
-        { timeout: 15000 }
+        {
+          timeout: 15000,
+          message:
+            'Wait for the actual queue WebSocket upgrade',
+        }
       ).toBe(true)
+
+      console.log(
+        '[SQA] Queue WebSocket identified independently of notification socket'
+      )
 
       // Disconnect the patient's active socket.
       socketNetworkBlocked = true

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 
 import Brand from '../components/Brand'
+import NotificationBell from '../components/shared/NotificationBell'
 import { useAuth } from '../context/AuthContext'
 
 const descriptions = {
@@ -240,7 +241,11 @@ export default function Dashboard() {
             </h1>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+
+            {user.role === 'PATIENT' && (
+              <NotificationBell />
+            )}
 
             <div className="hidden text-right sm:block">
               <p className="text-sm font-semibold">{user.name}</p>
@@ -279,14 +284,10 @@ export default function Dashboard() {
 
           </div>
 
-          <div className="mb-5 mt-10 flex items-center justify-between">
+          <div className="mb-5 mt-10">
             <h2 className="text-xl font-bold">
               Your workspace
             </h2>
-
-            <span className="text-xs text-slate-500">
-              Phase 1
-            </span>
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
@@ -315,9 +316,16 @@ export default function Dashboard() {
                   {description}
                 </p>
 
-                <span className="mt-5 inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600">
-                  Coming in next phases
-                </span>
+                {user.role === 'PATIENT' &&
+                  title === 'Notifications' && (
+                    <PortalLink
+                      to="/patient/notifications"
+                      className="mt-5 inline-flex items-center gap-2 rounded-lg bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-700 transition hover:bg-teal-100"
+                    >
+                      Open notifications
+                      <ArrowUpRight size={16} />
+                    </PortalLink>
+                  )}
 
               </article>
             ))}
