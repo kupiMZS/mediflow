@@ -30,6 +30,10 @@ import auditRoutes from './modules/audit/audit.routes.js'
 
 const app = express()
 
+// Trust only the configured number of reverse proxy hops.
+// Local development and CI default to zero trusted hops.
+app.set('trust proxy', env.TRUST_PROXY_HOPS)
+
 app.disable('x-powered-by')
 
 app.use(helmet())
