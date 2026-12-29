@@ -19,6 +19,7 @@ import {
   callNextPatient,
   completeConsultation,
   markNoShow,
+  getQueuePosition,
 } from './queue.service.js'
 
 const router = Router()
@@ -119,6 +120,29 @@ router.patch(
     res.json({
       message: 'Patient marked as no-show',
       appointment,
+    })
+  }
+)
+
+
+router.get(
+  '/appointments/:id/position',
+
+  authorize('PATIENT'),
+
+  validate(
+    appointmentIdSchema,
+    'params'
+  ),
+
+  async (req, res) => {
+    const queue = await getQueuePosition(
+      req.validated.id,
+      req.user
+    )
+
+    res.json({
+      queue,
     })
   }
 )

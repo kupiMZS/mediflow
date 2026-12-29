@@ -1570,3 +1570,550 @@ describe('Complete appointment lifecycle', () => {
     )
   })
 })
+
+function queuePosition(role, appointmentId) {
+  return request(app)
+    .get(
+      `/api/queue/appointments/${appointmentId}/position`
+    )
+    .set(
+      'Authorization',
+      `Bearer ${tokens[role]}`
+    )
+}
+
+describe('Patient queue position integration', () => {
+  it('QUE-49: Returns the patient’s own queue information', async () => {
+    const appointment = await fixture({
+      status: 'CHECKED_IN',
+    })
+
+    const response = await queuePosition(
+      'patient',
+      appointment.id
+    )
+
+    expect(response.status).toBe(200)
+
+    const queue = response.body.queue
+
+    expect(queue.appointmentId).toBe(
+      appointment.id
+    )
+
+    expect(queue.serial).toBe(1)
+    expect(queue.status).toBe('CHECKED_IN')
+    expect(queue.nowServing).toBeNull()
+    expect(queue.waitingPatients).toBe(1)
+    expect(queue.patientsAhead).toBe(0)
+    expect(queue.queuePosition).toBe(1)
+    expect(queue.estimatedWaitMinutes).toBe(0)
+    expect(queue.queueAvailable).toBe(true)
+    expect(queue.sessionStarted).toBe(true)
+  })
+
+  it('QUE-50: Counts an active consultation ahead', async () => {
+    const appointment = await fixture({
+      status: 'CHECKED_IN',
+    })
+
+    const second = await addQueuePatient(
+      appointment.sessionId
+    )
+
+    await prisma.appointment.update({
+      where: {
+        id: second.id,
+      },
+
+      data: {
+        status: 'IN_CONSULTATION',
+        calledAt: new Date(),
+      },
+    })
+
+    const response = await queuePosition(
+      'patient',
+      appointment.id
+    )
+
+    expect(response.status).toBe(200)
+
+    const queue = response.body.queue
+
+    expect(queue.nowServing).toBe(second.serial)
+    expect(queue.patientsAhead).toBe(1)
+    expect(queue.queuePosition).toBe(2)
+    expect(queue.estimatedWaitMinutes).toBe(10)
+  })
+
+  it('QUE-51: Counts lower-serial waiting patients', async () => {
+    const appointment = await fixture({
+      status: 'CHECKED_IN',
+    })
+
+    const second = await addQueuePatient(
+      appointment.sessionId
+    )
+
+    await prisma.$transaction([
+      prisma.appointment.update({
+        where: {
+          id: appointment.id,
+        },
+
+        data: {
+          serial: 3,
+        },
+      }),
+
+      prisma.appointment.update({
+        where: {
+          id: second.id,
+        },
+
+        data: {
+          serial: 1,
+        },
+      }),
+
+      prisma.session.update({
+        where: {
+          id: appointment.sessionId,
+        },
+
+        data: {
+          nextSerial: 4,
+        },
+      }),
+    ])
+
+    const response = await queuePosition(
+      'patient',
+      appointment.id
+    )
+
+    expect(response.status).toBe(200)
+
+    expect(
+      response.body.queue.patientsAhead
+    ).toBe(1)
+
+    expect(
+      response.body.queue.queuePosition
+    ).toBe(2)
+
+    expect(
+      response.body.queue.waitingPatients
+    ).toBe(2)
+  })
+
+  it.each([
+    'BOOKED',
+    'CANCELLED',
+    'COMPLETED',
+    'NO_SHOW',
+  ])(
+    'QUE-52: Excludes %s patients from the waiting queue',
+    async (status) => {
+      const appointment = await fixture({
+        status: 'CHECKED_IN',
+      })
+
+      await addQueuePatient(
+        appointment.sessionId,
+        status
+      )
+
+      const response = await queuePosition(
+        'patient',
+        appointment.id
+      )
+
+      expect(response.status).toBe(200)
+
+      expect(
+        response.body.queue.waitingPatients
+      ).toBe(1)
+
+      expect(
+        response.body.queue.patientsAhead
+      ).toBe(0)
+    }
+  )
+
+  it('QUE-53: Does not count higher-serial waiting patients ahead', async () => {
+    const appointment = await fixture({
+      status: 'CHECKED_IN',
+    })
+
+    await addQueuePatient(
+      appointment.sessionId
+    )
+
+    const response = await queuePosition(
+      'patient',
+      appointment.id
+    )
+
+    expect(response.status).toBe(200)
+
+    expect(
+      response.body.queue.waitingPatients
+    ).toBe(2)
+
+    expect(
+      response.body.queue.patientsAhead
+    ).toBe(0)
+  })
+
+  it.each([
+    'BOOKED',
+    'CANCELLED',
+    'COMPLETED',
+    'NO_SHOW',
+  ])(
+    'QUE-54: Returns no waiting estimate for %s appointments',
+    async (status) => {
+      const appointment = await fixture({
+        status,
+      })
+
+      const response = await queuePosition(
+        'patient',
+        appointment.id
+      )
+
+      expect(response.status).toBe(200)
+
+      const queue = response.body.queue
+
+      expect(queue.status).toBe(status)
+      expect(queue.patientsAhead).toBeNull()
+      expect(queue.queuePosition).toBeNull()
+      expect(queue.estimatedWaitMinutes).toBeNull()
+    }
+  )
+
+  it('QUE-55: Returns zero waiting time during consultation', async () => {
+    const appointment = await fixture({
+      status: 'IN_CONSULTATION',
+    })
+
+    const response = await queuePosition(
+      'patient',
+      appointment.id
+    )
+
+    expect(response.status).toBe(200)
+
+    const queue = response.body.queue
+
+    expect(queue.nowServing).toBe(
+      appointment.serial
+    )
+
+    expect(queue.patientsAhead).toBe(0)
+    expect(queue.queuePosition).toBe(0)
+    expect(queue.estimatedWaitMinutes).toBe(0)
+  })
+
+  it('QUE-56: Prevents access to another patient’s appointment', async () => {
+    const appointment = await fixture()
+
+    const second = await addQueuePatient(
+      appointment.sessionId
+    )
+
+    const response = await queuePosition(
+      'patient',
+      second.id
+    )
+
+    expect(response.status).toBe(403)
+
+    expect(response.body.code).toBe(
+      'QUEUE_ACCESS_DENIED'
+    )
+
+    expect(response.body.queue).toBeUndefined()
+  })
+
+  it.each([
+    'doctor',
+    'reception',
+    'admin',
+  ])(
+    'QUE-57: Rejects patient queue access by %s',
+    async (role) => {
+      const appointment = await fixture()
+
+      const response = await queuePosition(
+        role,
+        appointment.id
+      )
+
+      expect(response.status).toBe(403)
+    }
+  )
+
+  it('QUE-58: Does not expose other patients’ private information', async () => {
+    const appointment = await fixture({
+      status: 'CHECKED_IN',
+    })
+
+    const second = await addQueuePatient(
+      appointment.sessionId
+    )
+
+    const secondPatient =
+      await prisma.patient.findUnique({
+        where: {
+          id: second.patientId,
+        },
+      })
+
+    const response = await queuePosition(
+      'patient',
+      appointment.id
+    )
+
+    expect(response.status).toBe(200)
+
+    const payload = JSON.stringify(
+      response.body
+    )
+
+    expect(payload).not.toContain(second.id)
+
+    expect(payload).not.toContain(
+      second.patientId
+    )
+
+    expect(payload).not.toContain(
+      secondPatient.name
+    )
+
+    expect(payload).not.toContain(
+      secondPatient.phone
+    )
+
+    expect(
+      response.body.queue.patient
+    ).toBeUndefined()
+  })
+
+  it('QUE-59: Rejects invalid appointment IDs', async () => {
+    const response = await queuePosition(
+      'patient',
+      'invalid-id'
+    )
+
+    expect(response.status).toBe(400)
+
+    expect(response.body.code).toBe(
+      'VALIDATION_ERROR'
+    )
+  })
+
+  it('QUE-60: Rejects missing appointments', async () => {
+    const response = await queuePosition(
+      'patient',
+      '00000000-0000-4000-8000-000000000000'
+    )
+
+    expect(response.status).toBe(404)
+
+    expect(response.body.code).toBe(
+      'APPOINTMENT_NOT_FOUND'
+    )
+  })
+
+  it('QUE-61: Rejects unauthenticated requests', async () => {
+    const appointment = await fixture()
+
+    const response = await request(app)
+      .get(
+        `/api/queue/appointments/${appointment.id}/position`
+      )
+
+    expect(response.status).toBe(401)
+  })
+
+  it('QUE-62: Updates the queue position after consultation completion', async () => {
+    const appointment = await fixture({
+      status: 'CHECKED_IN',
+    })
+
+    const second = await addQueuePatient(
+      appointment.sessionId
+    )
+
+    await prisma.appointment.update({
+      where: {
+        id: second.id,
+      },
+
+      data: {
+        status: 'IN_CONSULTATION',
+        calledAt: new Date(),
+      },
+    })
+
+    const before = await queuePosition(
+      'patient',
+      appointment.id
+    )
+
+    expect(before.status).toBe(200)
+
+    expect(
+      before.body.queue.patientsAhead
+    ).toBe(1)
+
+    const completed = await complete(
+      'doctor',
+      second.id
+    )
+
+    expect(completed.status).toBe(200)
+
+    const after = await queuePosition(
+      'patient',
+      appointment.id
+    )
+
+    expect(after.status).toBe(200)
+
+    expect(
+      after.body.queue.patientsAhead
+    ).toBe(0)
+
+    expect(
+      after.body.queue.nowServing
+    ).toBeNull()
+
+    expect(
+      after.body.queue.estimatedWaitMinutes
+    ).toBe(0)
+
+    console.log(
+      '[SQA] Queue position recalculated after completion'
+    )
+  })
+
+  it('QUE-63: Updates the patient’s status after Call Next', async () => {
+    const appointment = await fixture({
+      status: 'CHECKED_IN',
+    })
+
+    const called = await callNext(
+      'doctor',
+      appointment.sessionId
+    )
+
+    expect(called.status).toBe(200)
+
+    const response = await queuePosition(
+      'patient',
+      appointment.id
+    )
+
+    expect(response.status).toBe(200)
+
+    expect(
+      response.body.queue.status
+    ).toBe('IN_CONSULTATION')
+
+    expect(
+      response.body.queue.nowServing
+    ).toBe(appointment.serial)
+  })
+
+  it('QUE-64: Suppresses waiting estimates for expired sessions', async () => {
+    const appointment = await fixture({
+      status: 'CHECKED_IN',
+      expired: true,
+    })
+
+    const response = await queuePosition(
+      'patient',
+      appointment.id
+    )
+
+    expect(response.status).toBe(200)
+
+    const queue = response.body.queue
+
+    expect(queue.queueAvailable).toBe(false)
+    expect(queue.queuePosition).toBeNull()
+    expect(queue.estimatedWaitMinutes).toBeNull()
+  })
+
+  it.each([
+    'CLOSED',
+    'CANCELLED',
+  ])(
+    'QUE-65: Suppresses estimates for %s sessions',
+    async (sessionStatus) => {
+      const appointment = await fixture({
+        status: 'CHECKED_IN',
+        sessionStatus,
+      })
+
+      const response = await queuePosition(
+        'patient',
+        appointment.id
+      )
+
+      expect(response.status).toBe(200)
+
+      expect(
+        response.body.queue.queueAvailable
+      ).toBe(false)
+
+      expect(
+        response.body.queue.estimatedWaitMinutes
+      ).toBeNull()
+    }
+  )
+
+  it('QUE-66: Includes time until a future session starts', async () => {
+    const appointment = await fixture({
+      status: 'CHECKED_IN',
+    })
+
+    const now = Date.now()
+
+    await prisma.session.update({
+      where: {
+        id: appointment.sessionId,
+      },
+
+      data: {
+        startsAt: new Date(now + 3600000),
+        endsAt: new Date(now + 10800000),
+      },
+    })
+
+    const response = await queuePosition(
+      'patient',
+      appointment.id
+    )
+
+    expect(response.status).toBe(200)
+
+    const queue = response.body.queue
+
+    expect(queue.sessionStarted).toBe(false)
+    expect(queue.patientsAhead).toBe(0)
+
+    expect(
+      queue.estimatedWaitMinutes
+    ).toBeGreaterThanOrEqual(59)
+
+    expect(
+      queue.estimatedWaitMinutes
+    ).toBeLessThanOrEqual(60)
+  })
+})
