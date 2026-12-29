@@ -1,0 +1,161 @@
+
+> backend@1.0.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/kabbo/projects/mediflow/backend[39m
+
+[90mstdout[2m | tests/socket.integration.test.js
+[22m[39m[SQA] Using isolated mediflow_test database
+
+[90mstderr[2m | tests/socket.integration.test.js
+[22m[39m◇ injected env (6) from .env
+
+[90mstdout[2m | tests/socket.integration.test.js
+[22m[39m[SQA] Isolated Socket.IO server: http://127.0.0.1:46437
+
+[90mstdout[2m | tests/socket.integration.test.js[2m > [22m[2mAuthenticated Socket.IO connections[2m > [22m[2mSOC-12: Disconnects sockets when their token expires
+[22m[39m[SQA] Expired socket disconnected
+
+[90mstdout[2m | tests/socket.integration.test.js[2m > [22m[2mAuthorized real-time queue rooms[2m > [22m[2mSOC-24: Broadcasts after successful patient check-in
+[22m[39m[SQA] Committed check-in triggered live queue update
+
+[90mstdout[2m | tests/socket.integration.test.js[2m > [22m[2mAuthorized real-time queue rooms[2m > [22m[2mSOC-26: Broadcasts after Call Next and completion
+[22m[39m[SQA] Call Next and completion broadcasts verified
+
+[90mstdout[2m | tests/socket.integration.test.js[2m > [22m[2mAuthorized real-time queue rooms
+[22m[39m[SQA] Real-time room fixtures cleaned up
+
+[90mstdout[2m | tests/socket.integration.test.js
+[22m[39m[SQA] Socket connections and test server closed
+
+ [32m✓[39m tests/socket.integration.test.js [2m([22m[2m38 tests[22m[2m)[22m[33m 5656[2mms[22m[39m
+   [32m✓[39m Authenticated Socket.IO connections [2m(15)[22m
+     [33m[2m✓[22m[39m SOC-12: Disconnects sockets when their token expires[33m 2796[2mms[22m[39m
+[90mstderr[2m | tests/notification-socket.integration.test.js
+[22m[39m◇ injected env (6) from .env
+
+[90mstdout[2m | tests/notification-socket.integration.test.js
+[22m[39m[SQA] Using isolated mediflow_test database
+
+[90mstdout[2m | tests/notification-socket.integration.test.js[2m > [22m[2mPrivate real-time notification events[2m > [22m[2mNSOC-04: Disabled accounts receive no notification signal
+[22m[39m[SQA] Disabled account notification access revoked
+
+[90mstdout[2m | tests/notification-socket.integration.test.js[2m > [22m[2mPrivate real-time notification events[2m > [22m[2mNSOC-07: Committed booking triggers a private notification update
+[22m[39m[SQA] Committed booking notified owner; rejected booking emitted nothing
+
+[90mstdout[2m | tests/notification-socket.integration.test.js
+[22m[39m[SQA] Private socket fixtures cleaned up
+
+ [32m✓[39m tests/notification-socket.integration.test.js [2m([22m[2m7 tests[22m[2m)[22m[33m 3190[2mms[22m[39m
+   [32m✓[39m Private real-time notification events [2m(7)[22m
+     [33m[2m✓[22m[39m NSOC-07: Committed booking triggers a private notification update[33m 486[2mms[22m[39m
+[90mstdout[2m | tests/queue.integration.test.js
+[22m[39m[SQA] Using isolated mediflow_test database
+
+[90mstderr[2m | tests/queue.integration.test.js
+[22m[39m◇ injected env (6) from .env
+
+[90mstdout[2m | tests/queue.integration.test.js[2m > [22m[2mReceptionist check-in integration[2m > [22m[2mQUE-12: Concurrent cancellation and check-in cannot both succeed
+[22m[39m[SQA] Check-in/cancellation race: one successful operation, one rejected operation
+
+[90mstdout[2m | tests/queue.integration.test.js[2m > [22m[2mDoctor Call Next integration[2m > [22m[2mQUE-25: Concurrent Call Next cannot activate two patients
+[22m[39m[SQA] Call Next race: 1 active consultation, 1 waiting patient, 0 duplicate active consultations
+
+[90mstdout[2m | tests/queue.integration.test.js[2m > [22m[2mDoctor Call Next integration[2m > [22m[2mQUE-26: Database rejects multiple active consultations
+[22m[39m[SQA] Database constraint verified: multiple active consultations rejected
+
+[90mstdout[2m | tests/queue.integration.test.js[2m > [22m[2mNo-show management integration[2m > [22m[2mQUE-46: Concurrent Call Next and no-show cannot both succeed
+[22m[39m[SQA] Call Next/no-show race: one successful operation, one rejected operation
+
+[90mstdout[2m | tests/queue.integration.test.js[2m > [22m[2mComplete appointment lifecycle[2m > [22m[2mQUE-48: BOOKED to CHECKED_IN to IN_CONSULTATION to COMPLETED
+[22m[39m[SQA] Full appointment lifecycle verified
+
+[90mstdout[2m | tests/queue.integration.test.js[2m > [22m[2mPatient queue position integration[2m > [22m[2mQUE-62: Updates the queue position after consultation completion
+[22m[39m[SQA] Queue position recalculated after completion
+
+[90mstdout[2m | tests/queue.integration.test.js
+[22m[39m[SQA] Queue test fixtures cleaned up
+
+ [32m✓[39m tests/queue.integration.test.js [2m([22m[2m91 tests[22m[2m)[22m[33m 2549[2mms[22m[39m
+[90mstdout[2m | tests/auth.test.js
+[22m[39m[SQA] Using isolated mediflow_test database
+
+[90mstderr[2m | tests/auth.test.js
+[22m[39m◇ injected env (6) from .env
+
+ [32m✓[39m tests/auth.test.js [2m([22m[2m13 tests[22m[2m)[22m[33m 2549[2mms[22m[39m
+[90mstderr[2m | tests/booking.integration.test.js
+[22m[39m◇ injected env (6) from .env
+
+[90mstdout[2m | tests/booking.integration.test.js
+[22m[39m[SQA] Using isolated mediflow_test database
+
+[90mstdout[2m | tests/booking.integration.test.js[2m > [22m[2mAppointment booking integration[2m > [22m[2mINT-14: Concurrent booking cannot exceed capacity
+[22m[39m[SQA] Last-slot race: 1 successful booking, 1 rejected booking, 0 overbookings
+
+[90mstdout[2m | tests/booking.integration.test.js
+[22m[39m[SQA] Integration test fixtures cleaned up
+
+ [32m✓[39m tests/booking.integration.test.js [2m([22m[2m25 tests[22m[2m)[22m[33m 2183[2mms[22m[39m
+[90mstdout[2m | tests/activity.integration.test.js
+[22m[39m[SQA] Using isolated mediflow_test database
+
+[90mstderr[2m | tests/activity.integration.test.js
+[22m[39m◇ injected env (6) from .env
+
+[90mstdout[2m | tests/activity.integration.test.js[2m > [22m[2mTransactional appointment activities[2m > [22m[2mACT-07: Idempotent retries do not duplicate activity
+[22m[39m[SQA] Idempotent retries produced no duplicate activities
+
+[90mstdout[2m | tests/activity.integration.test.js[2m > [22m[2mTransactional appointment activities[2m > [22m[2mACT-09: Rolls back booking after audit persistence failure
+[22m[39m[SQA] ACT-09: Database rollback verified for audit failure
+
+[90mstdout[2m | tests/activity.integration.test.js[2m > [22m[2mTransactional appointment activities[2m > [22m[2mACT-10: Rolls back booking after notification persistence failure
+[22m[39m[SQA] ACT-10: Database rollback verified for notification failure
+
+[90mstdout[2m | tests/activity.integration.test.js[2m > [22m[2mTransactional appointment activities[2m > [22m[2mACT-12: Concurrent operations record only the successful transition
+[22m[39m[SQA] Concurrent transition: one success, one rejection, one activity
+
+[90mstdout[2m | tests/activity.integration.test.js
+[22m[39m[SQA] Activity fixtures cleaned up
+
+ [32m✓[39m tests/activity.integration.test.js [2m([22m[2m12 tests[22m[2m)[22m[33m 1832[2mms[22m[39m
+[90mstdout[2m | tests/notifications.integration.test.js
+[22m[39m[SQA] Using isolated mediflow_test database
+
+[90mstderr[2m | tests/notifications.integration.test.js
+[22m[39m◇ injected env (6) from .env
+
+[90mstdout[2m | tests/notifications.integration.test.js
+[22m[39m[SQA] Notification test fixtures cleaned up
+
+ [32m✓[39m tests/notifications.integration.test.js [2m([22m[2m21 tests[22m[2m)[22m[33m 1221[2mms[22m[39m
+[90mstderr[2m | tests/audit.integration.test.js
+[22m[39m◇ injected env (6) from .env
+
+[90mstdout[2m | tests/audit.integration.test.js
+[22m[39m[SQA] Using isolated mediflow_test database
+
+[90mstdout[2m | tests/audit.integration.test.js
+[22m[39m[SQA] Audit API fixtures cleaned up
+
+ [32m✓[39m tests/audit.integration.test.js [2m([22m[2m31 tests[22m[2m)[22m[33m 321[2mms[22m[39m
+[90mstdout[2m | tests/activity.test.js
+[22m[39m[SQA] Using isolated mediflow_test database
+
+[90mstderr[2m | tests/activity.test.js
+[22m[39m◇ injected env (6) from .env
+
+ [32m✓[39m tests/activity.test.js [2m([22m[2m11 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+[90mstderr[2m | tests/queue.rules.test.js
+[22m[39m◇ injected env (6) from .env
+
+[90mstdout[2m | tests/queue.rules.test.js
+[22m[39m[SQA] Using isolated mediflow_test database
+
+ [32m✓[39m tests/queue.rules.test.js [2m([22m[2m29 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m10 passed[39m[22m[90m (10)[39m
+[2m      Tests [22m [1m[32m278 passed[39m[22m[90m (278)[39m
+[2m   Start at [22m 11:04:03
+[2m   Duration [22m 23.17s[2m (tests 88%, import 10%, transform 1%)[22m
