@@ -9,6 +9,8 @@ import {
   RefreshCw,
   Search,
   Ticket,
+  UserCheck,
+  UserX,
 } from 'lucide-react'
 
 import api from '../../services/api'
@@ -52,13 +54,32 @@ function AppointmentContent() {
   const [busy, setBusy] = useState(false)
   const [cancelError, setCancelError] = useState('')
 
+  // MEDIFLOW_RECEPTION_QUEUE
+
+  const [queueAction, setQueueAction] = useState(null)
+  const [queueActionError, setQueueActionError] = useState('')
+
   const cancelLock = useRef(false)
+
+  const [currentTime, setCurrentTime] = useState(
+    () => Date.now()
+  )
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(Date.now())
+    }, 15000)
+
+    return () => clearInterval(timer)
+  }, [])
 
   useEffect(() => {
     let active = true
 
     Promise.all([
-      api.get('/appointments'),
+      api.get('/appointments', {
+        params: sessionId ? { sessionId } : {},
+      }),
       api.get('/sessions'),
       api.get('/branches'),
     ])
@@ -71,7 +92,10 @@ function AppointmentContent() {
         setError('')
       })
       .catch(err => {
-        if (active) setError(getErrorMessage(err))
+        if (active) {
+          setAppointments([])
+          setError(getErrorMessage(err))
+        }
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -80,9 +104,10 @@ function AppointmentContent() {
     return () => {
       active = false
     }
-  }, [refreshKey])
+  }, [refreshKey, sessionId])
 
   function refresh() {
+    setError('')
     setLoading(true)
     setRefreshKey(value => value + 1)
   }
@@ -110,6 +135,55 @@ function AppointmentContent() {
       )
     )
   })
+
+  visible.sort((a, b) => {
+    if (a.sessionId === b.sessionId) {
+      return a.serial - b.serial
+    }
+
+    return (
+      new Date(a.session.startsAt) -
+      new Date(b.session.startsAt)
+    ) || a.sessionId.localeCompare(b.sessionId)
+  })
+
+  async function confirmQueueAction() {
+    if (!queueAction || cancelLock.current) return
+
+    cancelLock.current = true
+    setBusy(true)
+    setQueueActionError('')
+    setSuccess('')
+
+    const { type, appointment } = queueAction
+
+    try {
+      const endpoint = type === 'check-in'
+        ? 'check-in'
+        : 'no-show'
+
+      await api.patch(
+        `/queue/appointments/${appointment.id}/${endpoint}`
+      )
+
+      const serial = formatSerial(appointment.serial)
+
+      setSuccess(
+        type === 'check-in'
+          ? `Patient #${serial} checked in successfully.`
+          : `Patient #${serial} marked as no-show.`
+      )
+
+      setQueueAction(null)
+      refresh()
+    } catch (err) {
+      setQueueActionError(getErrorMessage(err))
+      refresh()
+    } finally {
+      cancelLock.current = false
+      setBusy(false)
+    }
+  }
 
   async function confirmCancellation() {
     if (!selected || cancelLock.current) return
@@ -159,8 +233,9 @@ function AppointmentContent() {
           </h2>
 
           <p className="mt-3 max-w-lg text-sm text-slate-300">
-            Monitor and manage patient bookings
-            across your assigned healthcare branches.
+            Manage bookings, check in arriving patients
+            and monitor consultation queues across your
+            assigned healthcare branches.
           </p>
         </div>
 
@@ -173,14 +248,26 @@ function AppointmentContent() {
         </Link>
       </section>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
 
         {[
-          ['Total records', branchAppointments.length],
+          ['Records shown', branchAppointments.length],
           [
             'Booked',
             branchAppointments.filter(
               a => a.status === 'BOOKED'
+            ).length,
+          ],
+          [
+            'Waiting',
+            branchAppointments.filter(
+              a => a.status === 'CHECKED_IN'
+            ).length,
+          ],
+          [
+            'In consultation',
+            branchAppointments.filter(
+              a => a.status === 'IN_CONSULTATION'
             ).length,
           ],
           [
@@ -214,6 +301,13 @@ function AppointmentContent() {
       <Notice message={error} />
       <Notice message={success} success />
 
+      {!loading && appointments.length >= 200 && (
+        <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-800">
+          The appointment list may be limited by the API.
+          Select a consultation session to narrow the results.
+        </p>
+      )}
+
       <section className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2 xl:grid-cols-4">
 
         <label className="space-y-2">
@@ -225,7 +319,11 @@ function AppointmentContent() {
             value={branchId}
             onChange={event => {
               setBranchId(event.target.value)
-              setSessionId('')
+
+              if (sessionId) {
+                setSessionId('')
+                setLoading(true)
+              }
             }}
             className={inputClass}
           >
@@ -246,7 +344,12 @@ function AppointmentContent() {
 
           <select
             value={sessionId}
-            onChange={event => setSessionId(event.target.value)}
+            onChange={event => {
+              setSessionId(event.target.value)
+              setLoading(true)
+              setError('')
+              setSuccess('')
+            }}
             className={inputClass}
           >
             <option value="">All sessions</option>
@@ -344,10 +447,28 @@ function AppointmentContent() {
           {visible.map(appointment => {
             const session = appointment.session
 
+            const sessionStarted =
+              new Date(session.startsAt).getTime() <= currentTime
+
+            const sessionNotEnded =
+              new Date(session.endsAt).getTime() > currentTime
+
+            const canCheckIn =
+              appointment.status === 'BOOKED' &&
+              session.status === 'OPEN' &&
+              sessionNotEnded
+
+            const canMarkNoShow =
+              ['BOOKED', 'CHECKED_IN'].includes(
+                appointment.status
+              ) &&
+              session.status !== 'CANCELLED' &&
+              sessionStarted
+
             const canCancel =
               appointment.status === 'BOOKED' &&
               session.status === 'OPEN' &&
-              new Date(session.endsAt) > new Date()
+              new Date(session.endsAt).getTime() > currentTime
 
             return (
               <article
@@ -401,6 +522,48 @@ function AppointmentContent() {
 
                   <StatusBadge status={appointment.status} />
 
+                  {appointment.checkedInAt && (
+                    <p className="text-xs text-slate-500">
+                      Checked in at {formatTime(appointment.checkedInAt)}
+                    </p>
+                  )}
+
+                  {canCheckIn && (
+                    <button
+                      type="button"
+                      disabled={busy || loading}
+                      onClick={() => {
+                        setQueueActionError('')
+                        setQueueAction({
+                          type: 'check-in',
+                          appointment,
+                        })
+                      }}
+                      className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-3 py-2 text-xs font-semibold text-white hover:bg-teal-700 disabled:opacity-50"
+                    >
+                      <UserCheck className="h-4 w-4" />
+                      Check in
+                    </button>
+                  )}
+
+                  {canMarkNoShow && (
+                    <button
+                      type="button"
+                      disabled={busy || loading}
+                      onClick={() => {
+                        setQueueActionError('')
+                        setQueueAction({
+                          type: 'no-show',
+                          appointment,
+                        })
+                      }}
+                      className="inline-flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-100 disabled:opacity-50"
+                    >
+                      <UserX className="h-4 w-4" />
+                      Mark no-show
+                    </button>
+                  )}
+
                   {canCancel && (
                     <button
                       onClick={() => {
@@ -417,6 +580,70 @@ function AppointmentContent() {
             )
           })}
         </section>
+      )}
+
+      {queueAction && (
+        <Modal
+          title={
+            queueAction.type === 'check-in'
+              ? 'Confirm patient check-in'
+              : 'Confirm patient no-show'
+          }
+          busy={busy}
+          onClose={() => setQueueAction(null)}
+        >
+          <div className="space-y-2 rounded-xl bg-slate-50 p-4">
+            <p className="break-words font-bold">
+              {queueAction.appointment.patient.name}
+            </p>
+
+            <p className="text-sm text-slate-600">
+              Serial #{formatSerial(
+                queueAction.appointment.serial
+              )}
+            </p>
+
+            <p className="text-sm text-slate-600">
+              {queueAction.appointment.session.branch.name}
+            </p>
+          </div>
+
+          <p className="my-4 text-sm leading-relaxed text-slate-600">
+            {queueAction.type === 'check-in'
+              ? 'Confirm that the patient has arrived. The patient will enter the waiting queue.'
+              : 'Confirm that this patient is absent. The appointment will be marked as no-show.'}
+          </p>
+
+          <Notice message={queueActionError} />
+
+          <div className="mt-5 flex flex-wrap justify-end gap-3">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setQueueAction(null)}
+              className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="button"
+              disabled={busy || loading}
+              onClick={confirmQueueAction}
+              className={
+                queueAction.type === 'check-in'
+                  ? 'rounded-xl bg-teal-600 px-4 py-3 text-sm font-semibold text-white hover:bg-teal-700 disabled:opacity-50'
+                  : 'rounded-xl bg-amber-600 px-4 py-3 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-50'
+              }
+            >
+              {busy
+                ? 'Processing...'
+                : queueAction.type === 'check-in'
+                  ? 'Confirm check-in'
+                  : 'Confirm no-show'}
+            </button>
+          </div>
+        </Modal>
       )}
 
       {selected && (
