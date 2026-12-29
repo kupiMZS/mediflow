@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import {
   Activity,
@@ -10,6 +10,8 @@ import {
 } from 'lucide-react'
 
 import api from '../../services/api'
+import RealtimeStatus from '../../components/shared/RealtimeStatus'
+import useQueueRealtime from '../../hooks/useQueueRealtime'
 
 import {
   Loading,
@@ -136,6 +138,7 @@ function QueueProgress({ status }) {
 
 export default function PatientQueueTracker({
   appointmentId,
+  sessionId,
   onSnapshot,
 }) {
   const [snapshot, setSnapshot] = useState(null)
@@ -182,11 +185,18 @@ export default function PatientQueueTracker({
     return () => controller.abort()
   }, [appointmentId, revision, onSnapshot])
 
-  function refresh() {
+  const refresh = useCallback(() => {
     setLoading(true)
     setError('')
     setRevision(value => value + 1)
-  }
+  }, [])
+
+  // MEDIFLOW_PATIENT_REALTIME
+
+  const realtimeStatus = useQueueRealtime(
+    sessionId,
+    refresh
+  )
 
   const queue = snapshot
 
@@ -237,6 +247,8 @@ export default function PatientQueueTracker({
           Refresh queue
         </button>
       </div>
+
+      <RealtimeStatus status={realtimeStatus} />
 
       <Notice message={error} />
 
@@ -359,7 +371,11 @@ export default function PatientQueueTracker({
               </p>
             )}
 
-            <p>Automatic live updates are not enabled yet.</p>
+            <p>
+              {realtimeStatus === 'live'
+                ? 'Queue changes refresh automatically.'
+                : 'Use Refresh queue to retrieve the latest information.'}
+            </p>
           </div>
         </>
       )}

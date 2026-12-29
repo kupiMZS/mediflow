@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import {
@@ -15,6 +15,8 @@ import {
 
 import api from '../../services/api'
 import PortalLayout from '../../components/shared/PortalLayout'
+import RealtimeStatus from '../../components/shared/RealtimeStatus'
+import useQueueRealtime from '../../hooks/useQueueRealtime'
 
 import {
   Loading,
@@ -106,11 +108,24 @@ function AppointmentContent() {
     }
   }, [refreshKey, sessionId])
 
-  function refresh() {
+  const refresh = useCallback(() => {
     setError('')
     setLoading(true)
     setRefreshKey(value => value + 1)
-  }
+  }, [])
+
+  // MEDIFLOW_RECEPTION_REALTIME
+
+  const refreshFromRealtime = useCallback(() => {
+    if (!cancelLock.current) {
+      refresh()
+    }
+  }, [refresh])
+
+  const realtimeStatus = useQueueRealtime(
+    sessionId,
+    refreshFromRealtime
+  )
 
   const branchAppointments = appointments.filter(
     appointment =>
@@ -297,6 +312,8 @@ function AppointmentContent() {
           </div>
         ))}
       </div>
+
+      <RealtimeStatus status={realtimeStatus} />
 
       <Notice message={error} />
       <Notice message={success} success />

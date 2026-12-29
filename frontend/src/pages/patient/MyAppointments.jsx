@@ -347,6 +347,7 @@ function AppointmentsContent() {
                   <PatientQueueTracker
                     key={appointment.id}
                     appointmentId={appointment.id}
+                    sessionId={appointment.sessionId}
                     onSnapshot={updateQueueSnapshot}
                   />
                 )}

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useCallback, useContext, useState } from 'react'
 import api from '../services/api'
 
 const AuthContext = createContext(null)
@@ -22,11 +22,11 @@ export function AuthProvider({ children }) {
     return data.user
   }
 
-  function logout() {
+  const logout = useCallback(() => {
     delete api.defaults.headers.common.Authorization
     setToken(null)
     setUser(null)
-  }
+  }, [])
 
   return (
     <AuthContext.Provider

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import {
   Activity,
@@ -12,6 +12,8 @@ import {
 } from 'lucide-react'
 
 import PortalLayout from '../../components/shared/PortalLayout'
+import RealtimeStatus from '../../components/shared/RealtimeStatus'
+import useQueueRealtime from '../../hooks/useQueueRealtime'
 
 import {
   Loading,
@@ -199,13 +201,26 @@ function QueueWorkspace() {
     return () => controller.abort()
   }, [sessionId, revision])
 
-  function refresh() {
+  const refresh = useCallback(() => {
     setSessions(null)
     setQueue(null)
     setSessionError('')
     setQueueError('')
     setRevision(value => value + 1)
-  }
+  }, [])
+
+  // MEDIFLOW_DOCTOR_REALTIME
+
+  const refreshFromRealtime = useCallback(() => {
+    if (!mutationLock.current) {
+      refresh()
+    }
+  }, [refresh])
+
+  const realtimeStatus = useQueueRealtime(
+    sessionId,
+    refreshFromRealtime
+  )
 
   function changeSession(event) {
     setSessionId(event.target.value)
@@ -340,6 +355,8 @@ function QueueWorkspace() {
           </button>
         </div>
       </section>
+
+      <RealtimeStatus status={realtimeStatus} />
 
       <Notice message={sessionError} />
       <Notice message={queueError} />
