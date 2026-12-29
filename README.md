@@ -2,15 +2,16 @@
 
 ### Healthcare without the wait.
 
-![Version](https://img.shields.io/badge/version-0.3.0-blue)
+![Version](https://img.shields.io/badge/version-0.4.0-blue)
 ![Node.js](https://img.shields.io/badge/Node.js-22-339933)
 ![React](https://img.shields.io/badge/React-19-61DAFB)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1)
-![Tests](https://img.shields.io/badge/Automated%20Checks-271%20Passed-brightgreen)
+![Tests](https://img.shields.io/badge/Automated%20Tests-396%20Passed-brightgreen)
 ![Status](https://img.shields.io/badge/Status-In%20Development-orange)
 
 MediFlow is a multi-branch healthcare appointment
-and real-time patient queue management system.
+and real-time patient queue management system with
+persistent notifications and administrator audit logging.
 
 It is designed to reduce unnecessary waiting,
 prevent appointment overbooking, improve patient
@@ -41,6 +42,11 @@ visibility and streamline healthcare operations.
 - View current serving serial and queue position.
 - View estimated waiting time.
 - Automatically recover missed queue updates.
+- Receive private real-time appointment notifications.
+- View personal notification history.
+- Filter read and unread notifications.
+- Mark individual or all notifications as read.
+- Automatically recover missed notifications.
 
 ### Receptionist Portal
 
@@ -69,6 +75,12 @@ visibility and streamline healthcare operations.
 - Monitor session occupancy.
 - Filter consultation schedules.
 - Prevent overlapping doctor schedules.
+- View administrator-only audit logs.
+- Monitor appointment and administrative activity.
+- Search and filter audit records.
+- View audit statistics and activity details.
+- Filter audit records by Bangladesh calendar dates.
+- Browse paginated audit history.
 
 ## Technology Stack
 
@@ -111,11 +123,15 @@ flowchart TD
     VALIDATION --> SERVICE[Application Services]
 
     SERVICE --> ORM[Prisma ORM]
+    SERVICE --> ACTIVITY[Transactional Activity Service]
+    ACTIVITY --> ORM
     ORM --> DB[(PostgreSQL)]
 
     SERVICE -->|Committed queue changes| WS
     WS --> ACCESS[Authorized Session Rooms]
-    ACCESS -->|Privacy-safe notifications| UI
+    ACCESS -->|Queue update signals| UI
+    WS --> PRIVATE[Private User Rooms]
+    PRIVATE -->|Notification update signals| UI
 ```
 
 ## Appointment Lifecycle
@@ -183,6 +199,46 @@ appointment information through the REST API.
 Clients automatically refresh their queue data
 following reconnection.
 
+## Notifications and Audit Logging
+
+MediFlow creates persistent audit records and, where
+applicable, private patient notifications within
+database transactions.
+
+Administrative operations are also audited when a
+consultation session or patient is created.
+
+```mermaid
+flowchart TD
+    A[Authorized Operation] --> B[Database Transaction]
+    B --> C[Create or Update Business Record]
+    C --> D[Create Audit Record]
+    D --> E[Create Notification if Applicable]
+    E --> F{Transaction Successful}
+    F -->|Yes| G[Commit]
+    F -->|No| H[Rollback]
+    G --> I[Real-Time Update if Applicable]
+```
+
+### Supported Audit Events
+
+| Action | Description |
+|---|---|
+| APPOINTMENT_BOOKED | Appointment created |
+| APPOINTMENT_CANCELLED | Appointment cancelled |
+| PATIENT_CHECKED_IN | Patient arrival recorded |
+| PATIENT_CALLED | Consultation started |
+| CONSULTATION_COMPLETED | Consultation completed |
+| APPOINTMENT_NO_SHOW | Patient marked as no-show |
+| SESSION_CREATED | Administrator created a session |
+| PATIENT_REGISTERED | Authorized staff registered a patient |
+
+Administrative audit details exclude patient names,
+phone numbers, dates of birth and credentials.
+
+Private notification signals trigger authenticated
+retrieval of personal notification information.
+
 ## Technical Highlights
 
 ### Transactional Consistency
@@ -195,6 +251,9 @@ following reconnection.
 - Doctor schedule overlap prevention.
 - Transactional appointment state transitions.
 - Maximum one active consultation per session.
+- Transactional audit and notification persistence.
+- Rollback following audit or notification failure.
+- Duplicate lifecycle activity prevention.
 
 ### Real-Time Reliability
 
@@ -206,6 +265,8 @@ following reconnection.
 - Manual refresh fallback.
 - Graceful server shutdown.
 - Queue updates following successful database commits.
+- Private authenticated notification delivery.
+- Missed notification recovery after reconnection.
 
 ### Security
 
@@ -219,6 +280,9 @@ following reconnection.
 - Socket authentication and authorization.
 - JWT expiration enforcement.
 - Database integrity constraints.
+- Notification ownership enforcement.
+- Administrator-only audit log access.
+- Privacy-safe administrative audit records.
 
 ## Project Structure
 
@@ -393,15 +457,32 @@ Verification date: 29 December 2026.
 | Test Category | Passed | Failed |
 |---|---:|---:|
 | Authentication integration | 13 | 0 |
-| Appointment booking integration | 25 | 0 |
+| Appointment booking integration | 32 | 0 |
 | Queue state transition rules | 29 | 0 |
 | Queue integration | 91 | 0 |
 | Socket.IO integration | 38 | 0 |
-| Playwright browser tests | 74 | 0 |
-| Graceful shutdown | 1 | 0 |
-| **Total** | **271** | **0** |
+| Activity service unit tests | 11 | 0 |
+| Transactional activity integration | 12 | 0 |
+| Notification API integration | 21 | 0 |
+| Notification Socket.IO integration | 7 | 0 |
+| Audit API integration | 31 | 0 |
+| Playwright browser tests | 111 | 0 |
+| **Total automated tests** | **396** | **0** |
 
-Observed pass rate: 100%.
+Observed automated test pass rate: 100%.
+
+| Additional Quality Check | Result |
+|---|---|
+| Backend regression duration | 23.13 seconds |
+| Browser regression duration | 2.2 minutes |
+| ESLint | Passed |
+| Production build | Passed |
+| Production build duration | 394 milliseconds |
+| Graceful shutdown | Passed |
+| Recorded shutdown duration | 15 milliseconds |
+
+Repeated reliability runs and the graceful shutdown
+script are counted separately from unique automated tests.
 
 ### Additional Verification
 
@@ -419,6 +500,12 @@ Observed pass rate: 100%.
 | Repeated lifecycle executions | 6/6 passed |
 | Temporary lifecycle fixture cleanup | Passed |
 | Responsive layout checks | Passed |
+| Transactional audit rollback | Passed |
+| Transactional notification rollback | Passed |
+| Private notification delivery | Passed |
+| Missed notification recovery | Passed |
+| Administrative audit persistence | Passed |
+| Audit dashboard browser tests | 21/21 passed |
 | ESLint | Passed |
 | Production build | Passed |
 
@@ -433,6 +520,13 @@ The live consultation lifecycle test creates
 the initial appointment using the real REST API,
 then uses authenticated browser interfaces and
 real-time connections to verify the consultation.
+
+Database-backed browser tests verify private notification
+delivery, reconnection recovery and administrator visibility
+of real audit records.
+
+Controlled API responses are used where appropriate
+to verify frontend behavior.
 
 Cross-browser compatibility and internet-scale
 load testing have not been established.
@@ -458,6 +552,10 @@ load testing have not been established.
 - [Patient Queue Report](sqa/phase-3-patient-queue-test-results.md)
 - [Frontend Real-Time Report](sqa/phase-3-frontend-realtime-test-results.md)
 - [Live Lifecycle Test Report](sqa/phase-3-live-lifecycle-test-results.md)
+- [Phase 4 Final SQA Report](sqa/phase-4-final-test-report.md)
+- [Final Backend Test Evidence](sqa/phase-4-final-backend-results.txt)
+- [Final Browser Test Evidence](sqa/phase-4-final-frontend-results.txt)
+- [Final Audit Browser Evidence](sqa/phase-4-final-audit-browser-results.txt)
 - [Dependency Security Review](sqa/dependency-security-review.md)
 
 ## Development Roadmap
@@ -465,14 +563,13 @@ load testing have not been established.
 - [x] Phase 1: Foundation and authentication
 - [x] Phase 2: Concurrency-safe appointment booking
 - [x] Phase 3: Real-time queue management
-- [ ] Phase 4: Notifications and audit logging
+- [x] Phase 4: Notifications and audit logging
 - [ ] Phase 5: DevOps and cloud deployment
 - [ ] Phase 6: Final SQA, UI polishing and submission
 
 ## Known Limitations
 
 - Waiting times are estimates, not guarantees.
-- Notifications and audit logging are under development.
 - Cloud deployment and CI/CD are pending.
 - Browser testing currently focuses on Chromium.
 - Dependency audit findings remain under review.
