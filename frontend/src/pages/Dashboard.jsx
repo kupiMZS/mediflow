@@ -97,6 +97,34 @@ export default function Dashboard() {
       </aside>
 
       <main className="min-w-0 flex-1">
+      {/* MEDIFLOW_ADMIN_ACTIONS */}
+      {user.role === 'ADMIN' && (
+        <section className="grid gap-4 p-4 sm:p-6">
+          <PortalLink
+            to="/admin/sessions"
+            className="group rounded-2xl bg-teal-600 p-6 text-white shadow-sm transition hover:bg-teal-700"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <CalendarDays className="h-7 w-7 text-teal-100" />
+              <ArrowUpRight className="h-5 w-5 transition group-hover:-translate-y-1 group-hover:translate-x-1" />
+            </div>
+
+            <p className="mt-5 text-xs font-semibold uppercase tracking-widest text-teal-100">
+              Administration
+            </p>
+
+            <h2 className="mt-2 text-xl font-bold">
+              Manage sessions
+            </h2>
+
+            <p className="mt-2 text-sm leading-relaxed text-teal-50">
+              Create consultation schedules, coordinate doctors
+              and monitor appointment capacity.
+            </p>
+          </PortalLink>
+        </section>
+      )}
+
       {/* MEDIFLOW_RECEPTION_ACTIONS */}
       {user.role === 'RECEPTIONIST' && (
         <section className="mb-6 grid gap-4 sm:grid-cols-2">

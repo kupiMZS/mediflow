@@ -21,6 +21,18 @@ import {
 import { useAuth } from '../../context/AuthContext'
 
 const navigation = {
+  ADMIN: [
+    {
+      label: 'Overview',
+      path: '/dashboard',
+      icon: LayoutDashboard,
+    },
+    {
+      label: 'Manage sessions',
+      path: '/admin/sessions',
+      icon: CalendarDays,
+    },
+  ],
   RECEPTIONIST: [
     {
       label: 'Overview',
