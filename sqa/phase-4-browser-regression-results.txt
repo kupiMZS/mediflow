@@ -1,0 +1,145 @@
+
+> frontend@0.0.0 test:e2e
+> playwright test
+
+[WebServer]
+[WebServer] > backend@1.0.0 start:e2e
+[WebServer] > node scripts/e2e-server.js
+[WebServer]
+[WebServer] [E2E] Database: mediflow_test
+[WebServer] [E2E] Backend port: 5001
+[WebServer] [E2E] Frontend port: 5174
+[WebServer] ================================
+[WebServer] MediFlow API
+[WebServer] Port: 5001
+[WebServer] Database: Connected
+[WebServer] Socket.IO: Ready
+[WebServer] ================================
+[WebServer]
+[WebServer] > frontend@0.0.0 dev:e2e
+[WebServer] > VITE_API_URL=http://localhost:5001/api vite --host localhost --port 5174 --strictPort --bypass-lock
+[WebServer]
+[WebServer]
+[WebServer]   VITE v8.4.6  ready in 219 ms
+[WebServer]
+[WebServer]   ➜  Local:   http://localhost:5174/
+
+Running 90 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/admin.spec.js:108:3 › Admin session management › ADM-01: Admin can access session management (1.1s)
+  ✓   2 [chromium] › e2e/admin.spec.js:121:3 › Admin session management › ADM-02: Session statistics are displayed (1.0s)
+  ✓   3 [chromium] › e2e/admin.spec.js:142:3 › Admin session management › ADM-03: Branch filtering works (1.1s)
+  ✓   4 [chromium] › e2e/admin.spec.js:168:3 › Admin session management › ADM-04: Doctor filtering works (1.0s)
+  ✓   5 [chromium] › e2e/admin.spec.js:193:3 › Admin session management › ADM-05: Status filtering and reset work (1.1s)
+  ✓   6 [chromium] › e2e/admin.spec.js:223:3 › Admin session management › ADM-06: Session creation modal opens (1.2s)
+  ✓   7 [chromium] › e2e/admin.spec.js:257:3 › Admin session management › ADM-07: Invalid schedule is rejected (1.5s)
+  ✓   8 [chromium] › e2e/admin.spec.js:297:5 › Admin session management › ADM-08: Responsive layout at 320px (1.1s)
+  ✓   9 [chromium] › e2e/admin.spec.js:297:5 › Admin session management › ADM-09: Responsive layout at 390px (1.1s)
+  ✓  10 [chromium] › e2e/admin.spec.js:297:5 › Admin session management › ADM-10: Responsive layout at 768px (1.2s)
+  ✓  11 [chromium] › e2e/admin.spec.js:297:5 › Admin session management › ADM-11: Responsive layout at 1440px (1.3s)
+  ✓  12 [chromium] › e2e/admin.spec.js:340:3 › Admin session management › ADM-12: Patient cannot access admin portal (822ms)
+  ✓  13 [chromium] › e2e/doctor.spec.js:252:3 › Doctor queue portal › DOC-01: Doctor can access the real queue API (902ms)
+  ✓  14 [chromium] › e2e/doctor.spec.js:274:3 › Doctor queue portal › DOC-02: Session selection loads appointments (1.0s)
+  ✓  15 [chromium] › e2e/doctor.spec.js:305:3 › Doctor queue portal › DOC-03: Call Next and Complete update the interface (1.4s)
+  ✓  16 [chromium] › e2e/doctor.spec.js:374:3 › Doctor queue portal › DOC-04: No-show confirmation and cancellation (1.2s)
+  ✓  17 [chromium] › e2e/doctor.spec.js:419:3 › Doctor queue portal › DOC-05: Displays a rejected operation (1.1s)
+  ✓  18 [chromium] › e2e/doctor.spec.js:453:5 › Doctor queue portal › DOC-06: Responsive layout at 320px (940ms)
+  ✓  19 [chromium] › e2e/doctor.spec.js:453:5 › Doctor queue portal › DOC-07: Responsive layout at 390px (928ms)
+  ✓  20 [chromium] › e2e/doctor.spec.js:453:5 › Doctor queue portal › DOC-08: Responsive layout at 768px (940ms)
+  ✓  21 [chromium] › e2e/doctor.spec.js:453:5 › Doctor queue portal › DOC-09: Responsive layout at 1440px (978ms)
+  ✓  22 [chromium] › e2e/doctor.spec.js:482:3 › Doctor queue portal › DOC-10: Patient cannot access the doctor queue (824ms)
+[SQA] Real patient booking created
+[SQA] Check-in reached patient and doctor automatically
+[SQA] Call Next reached patient and receptionist automatically
+[SQA] Completion reached patient and receptionist automatically
+[SQA] Final PostgreSQL state verified
+[SQA] Lifecycle fixtures cleaned up
+  ✓  23 [chromium] › e2e/live-lifecycle.spec.js:234:3 › Database-backed realtime lifecycle › LIFE-01: Three users complete a live consultation lifecycle (4.5s)
+[SQA] Queue WebSocket identified independently of notification socket
+[SQA] Patient realtime connection interrupted
+[SQA] Check-in committed during socket interruption
+[SQA] Reconnection and automatic missed-update recovery verified
+[SQA] Reconnection fixtures cleaned up
+  ✓  24 [chromium] › e2e/live-lifecycle.spec.js:564:1 › LIFE-02: Patient reconnects and recovers a missed queue update (3.8s)
+  ✓  25 [chromium] › e2e/notifications.spec.js:419:3 › Notification center interface › NOTUI-01: Patient can access the notification center (935ms)
+  ✓  26 [chromium] › e2e/notifications.spec.js:438:3 › Notification center interface › NOTUI-02: Notification cards display correctly (965ms)
+  ✓  27 [chromium] › e2e/notifications.spec.js:469:3 › Notification center interface › NOTUI-03: Unread notification badge is displayed (1.1s)
+  ✓  28 [chromium] › e2e/notifications.spec.js:494:3 › Notification center interface › NOTUI-04: Unread filter displays only unread notifications (1.0s)
+  ✓  29 [chromium] › e2e/notifications.spec.js:525:3 › Notification center interface › NOTUI-05: Read filter displays only read notifications (1.0s)
+  ✓  30 [chromium] › e2e/notifications.spec.js:553:3 › Notification center interface › NOTUI-06: Patient can mark an individual notification as read (1.1s)
+  ✓  31 [chromium] › e2e/notifications.spec.js:587:3 › Notification center interface › NOTUI-07: Patient can mark all notifications as read (1.2s)
+  ✓  32 [chromium] › e2e/notifications.spec.js:627:3 › Notification center interface › NOTUI-08: Empty notification state is displayed (1.0s)
+  ✓  33 [chromium] › e2e/notifications.spec.js:645:3 › Notification center interface › NOTUI-09: Notification pagination works (1.1s)
+[SQA] Real booking committed to PostgreSQL
+[SQA] Private WebSocket notification received
+[SQA] Notification center and unread badge updated automatically
+[SQA] Read status persisted successfully
+[SQA] Live notification fixtures cleaned up
+  ✓  34 [chromium] › e2e/notifications.spec.js:709:3 › Database-backed notification delivery › NOTUI-10: Real booking delivers a private live notification (1.9s)
+[SQA] Notification connection interrupted
+[SQA] Notification persisted during interruption
+[SQA] Reconnection recovered the missed notification automatically
+[SQA] Notification recovery fixtures cleaned up
+  ✓  35 [chromium] › e2e/notifications.spec.js:906:3 › Database-backed notification delivery › NOTUI-11: Reconnection recovers a missed notification (2.3s)
+  ✓  36 [chromium] › e2e/notifications.spec.js:1093:3 › Notification authorization and responsiveness › NOTUI-12: Unauthorized users cannot access the patient notification center (1.2s)
+  ✓  37 [chromium] › e2e/notifications.spec.js:1162:5 › Notification authorization and responsiveness › NOTUI-13: Responsive notification center at 320px (1.3s)
+  ✓  38 [chromium] › e2e/notifications.spec.js:1162:5 › Notification authorization and responsiveness › NOTUI-14: Responsive notification center at 390px (1.3s)
+  ✓  39 [chromium] › e2e/notifications.spec.js:1162:5 › Notification authorization and responsiveness › NOTUI-15: Responsive notification center at 768px (1.4s)
+  ✓  40 [chromium] › e2e/notifications.spec.js:1162:5 › Notification authorization and responsiveness › NOTUI-16: Responsive notification center at 1440px (1.0s)
+  ✓  41 [chromium] › e2e/patient-queue.spec.js:194:3 › Patient queue tracking › PATQ-01: Patient can access the real appointments API (866ms)
+  ✓  42 [chromium] › e2e/patient-queue.spec.js:219:3 › Patient queue tracking › PATQ-02: Booked patient receives check-in instructions (1.0s)
+  ✓  43 [chromium] › e2e/patient-queue.spec.js:239:3 › Patient queue tracking › PATQ-03: Checked-in patient sees queue information (1.1s)
+  ✓  44 [chromium] › e2e/patient-queue.spec.js:267:3 › Patient queue tracking › PATQ-04: Zero waiting time is displayed correctly (1.0s)
+  ✓  45 [chromium] › e2e/patient-queue.spec.js:290:3 › Patient queue tracking › PATQ-05: Active consultation status is displayed (1.1s)
+  ✓  46 [chromium] › e2e/patient-queue.spec.js:333:5 › Patient queue tracking › PATQ-06: COMPLETED hides waiting metrics (1.0s)
+  ✓  47 [chromium] › e2e/patient-queue.spec.js:333:5 › Patient queue tracking › PATQ-07: CANCELLED hides waiting metrics (1.0s)
+  ✓  48 [chromium] › e2e/patient-queue.spec.js:333:5 › Patient queue tracking › PATQ-08: NO_SHOW hides waiting metrics (982ms)
+  ✓  49 [chromium] › e2e/patient-queue.spec.js:353:3 › Patient queue tracking › PATQ-09: Unavailable queue hides estimated waiting values (1.1s)
+  ✓  50 [chromium] › e2e/patient-queue.spec.js:372:3 › Patient queue tracking › PATQ-10: Manual refresh updates the queue position (1.1s)
+  ✓  51 [chromium] › e2e/patient-queue.spec.js:404:3 › Patient queue tracking › PATQ-11: Rejected queue request hides stale data (1.1s)
+  ✓  52 [chromium] › e2e/patient-queue.spec.js:443:5 › Patient queue tracking › PATQ-12: Responsive queue at 320px (1.0s)
+  ✓  53 [chromium] › e2e/patient-queue.spec.js:443:5 › Patient queue tracking › PATQ-13: Responsive queue at 390px (981ms)
+  ✓  54 [chromium] › e2e/patient-queue.spec.js:443:5 › Patient queue tracking › PATQ-14: Responsive queue at 768px (1.0s)
+  ✓  55 [chromium] › e2e/patient-queue.spec.js:443:5 › Patient queue tracking › PATQ-15: Responsive queue at 1440px (996ms)
+  ✓  56 [chromium] › e2e/patient-queue.spec.js:468:3 › Patient queue tracking › PATQ-16: Doctor cannot access patient appointments (820ms)
+  ✓  57 [chromium] › e2e/realtime.spec.js:41:3 › Authenticated realtime queue connections › LIVE-01: Doctor joins an authorized realtime room (969ms)
+  ✓  58 [chromium] › e2e/realtime.spec.js:74:3 › Authenticated realtime queue connections › LIVE-02: Receptionist joins and leaves a session room (1.0s)
+  ✓  59 [chromium] › e2e/realtime.spec.js:119:3 › Authenticated realtime queue connections › LIVE-03: Denied subscription preserves manual refresh (1.0s)
+  ✓  60 [chromium] › e2e/reception-queue.spec.js:312:3 › Receptionist queue management › RECQ-01: Receptionist can access the real appointments API (870ms)
+  ✓  61 [chromium] › e2e/reception-queue.spec.js:337:3 › Receptionist queue management › RECQ-02: Session selection filters appointment records (998ms)
+  ✓  62 [chromium] › e2e/reception-queue.spec.js:372:3 › Receptionist queue management › RECQ-03: Check-in updates appointment status (1.2s)
+  ✓  63 [chromium] › e2e/reception-queue.spec.js:409:3 › Receptionist queue management › RECQ-04: Cancelling confirmation does not check in (1.1s)
+  ✓  64 [chromium] › e2e/reception-queue.spec.js:439:3 › Receptionist queue management › RECQ-05: Checked-in patient can be marked no-show (1.1s)
+  ✓  65 [chromium] › e2e/reception-queue.spec.js:461:3 › Receptionist queue management › RECQ-06: Booked patient can be marked no-show (1.2s)
+  ✓  66 [chromium] › e2e/reception-queue.spec.js:483:3 › Receptionist queue management › RECQ-07: Rejected check-in displays backend error (1.3s)
+  ✓  67 [chromium] › e2e/reception-queue.spec.js:521:3 › Receptionist queue management › RECQ-08: Invalid queue actions are unavailable (1.1s)
+  ✓  68 [chromium] › e2e/reception-queue.spec.js:564:5 › Receptionist queue management › RECQ-09: Responsive queue at 320px (961ms)
+  ✓  69 [chromium] › e2e/reception-queue.spec.js:564:5 › Receptionist queue management › RECQ-10: Responsive queue at 390px (895ms)
+  ✓  70 [chromium] › e2e/reception-queue.spec.js:564:5 › Receptionist queue management › RECQ-11: Responsive queue at 768px (910ms)
+  ✓  71 [chromium] › e2e/reception-queue.spec.js:564:5 › Receptionist queue management › RECQ-12: Responsive queue at 1440px (961ms)
+  ✓  72 [chromium] › e2e/reception-queue.spec.js:591:3 › Receptionist queue management › RECQ-13: Patient cannot access receptionist queue (823ms)
+  ✓  73 [chromium] › e2e/receptionist.spec.js:79:3 › Receptionist portal › Receptionist can log in (777ms)
+  ✓  74 [chromium] › e2e/receptionist.spec.js:83:3 › Receptionist portal › Patient directory loads without validation error (932ms)
+  ✓  75 [chromium] › e2e/receptionist.spec.js:99:3 › Receptionist portal › Receptionist can search existing patients (1.0s)
+  ✓  76 [chromium] › e2e/receptionist.spec.js:121:5 › Receptionist portal › Patient management responsive at 320px (905ms)
+  ✓  77 [chromium] › e2e/receptionist.spec.js:121:5 › Receptionist portal › Patient management responsive at 360px (882ms)
+  ✓  78 [chromium] › e2e/receptionist.spec.js:121:5 › Receptionist portal › Patient management responsive at 390px (897ms)
+  ✓  79 [chromium] › e2e/receptionist.spec.js:121:5 › Receptionist portal › Patient management responsive at 410px (898ms)
+  ✓  80 [chromium] › e2e/receptionist.spec.js:121:5 › Receptionist portal › Patient management responsive at 768px (890ms)
+  ✓  81 [chromium] › e2e/receptionist.spec.js:121:5 › Receptionist portal › Patient management responsive at 1440px (936ms)
+  ✓  82 [chromium] › e2e/receptionist.spec.js:139:3 › Receptionist portal › Registration modal opens on mobile (993ms)
+  ✓  83 [chromium] › e2e/receptionist.spec.js:168:3 › Receptionist portal › Booking modal opens on mobile (1.1s)
+  ✓  84 [chromium] › e2e/receptionist.spec.js:213:3 › Receptionist portal › Receptionist can sign out (837ms)
+  ✓  85 [chromium] › e2e/responsiveness.spec.js:22:3 › Login page responsive at 320px (366ms)
+  ✓  86 [chromium] › e2e/responsiveness.spec.js:22:3 › Login page responsive at 360px (364ms)
+  ✓  87 [chromium] › e2e/responsiveness.spec.js:22:3 › Login page responsive at 390px (365ms)
+  ✓  88 [chromium] › e2e/responsiveness.spec.js:22:3 › Login page responsive at 410px (364ms)
+  ✓  89 [chromium] › e2e/responsiveness.spec.js:22:3 › Login page responsive at 768px (371ms)
+  ✓  90 [chromium] › e2e/responsiveness.spec.js:22:3 › Login page responsive at 1440px (404ms)
+
+  90 passed (1.7m)
+
+To open last HTML report run:
+[36m[39m
+[36m  npx playwright show-report[39m
+[36m[39m

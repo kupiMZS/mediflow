@@ -2,6 +2,10 @@ import prisma from '../../config/prisma.js'
 import ApiError from '../../utils/ApiError.js'
 
 import {
+  recordAdministrativeActivity,
+} from '../activity/activity.service.js'
+
+import {
   assertBranchAccess,
   getAssignedBranchIds,
 } from '../../utils/access.js'
@@ -141,7 +145,7 @@ export async function listSessions(filters, user) {
   return sessions.map(formatSession)
 }
 
-export async function createSession(data) {
+export async function createSession(data, user) {
   return prisma.$transaction(async tx => {
     const lockedDoctors = await tx.$queryRaw`
       SELECT id
@@ -240,6 +244,15 @@ export async function createSession(data) {
       },
       include: sessionInclude,
     })
+
+    await recordAdministrativeActivity(
+      tx,
+      {
+        action: 'SESSION_CREATED',
+        entityId: session.id,
+      },
+      user
+    )
 
     return formatSession(session)
   })

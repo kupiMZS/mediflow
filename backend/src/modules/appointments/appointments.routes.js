@@ -1,3 +1,7 @@
+import {
+  publishAppointmentNotificationUpdate,
+} from '../../sockets/socket.notifications.js'
+
 import { publishQueueUpdate } from '../../sockets/socket.events.js'
 import { Router } from 'express'
 
@@ -47,7 +51,13 @@ router.post(
       req.user
     )
 
-    await publishQueueUpdate(appointment.sessionId)
+    await Promise.all([
+      publishQueueUpdate(appointment.sessionId),
+
+      publishAppointmentNotificationUpdate(
+        appointment.id
+      ),
+    ])
 
     res.status(201).json({
       message: 'Appointment booked successfully',
@@ -66,7 +76,13 @@ router.patch(
       req.user
     )
 
-    await publishQueueUpdate(appointment.sessionId)
+    await Promise.all([
+      publishQueueUpdate(appointment.sessionId),
+
+      publishAppointmentNotificationUpdate(
+        appointment.id
+      ),
+    ])
 
     res.json({
       message: 'Appointment cancelled successfully',

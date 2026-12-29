@@ -17,9 +17,11 @@ import {
   Menu,
   X,
   ShieldCheck,
+  Bell,
 } from 'lucide-react'
 
 import { useAuth } from '../../context/AuthContext'
+import NotificationBell from './NotificationBell'
 
 const navigation = {
   DOCTOR: [
@@ -44,6 +46,11 @@ const navigation = {
       label: 'Manage sessions',
       path: '/admin/sessions',
       icon: CalendarDays,
+    },
+    {
+      label: 'Audit logs',
+      path: '/admin/audit-logs',
+      icon: ShieldCheck,
     },
   ],
   RECEPTIONIST: [
@@ -78,6 +85,11 @@ const navigation = {
       label: 'My appointments',
       path: '/patient/appointments',
       icon: CalendarDays,
+    },
+    {
+      label: 'Notifications',
+      path: '/patient/notifications',
+      icon: Bell,
     },
   ],
 }
@@ -210,7 +222,7 @@ export default function PortalLayout({
       <div className="lg:pl-64">
         <header className="sticky top-0 z-20 flex min-h-20 items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 py-4 backdrop-blur sm:px-8">
 
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               aria-label="Open navigation"
               onClick={() => setMenuOpen(true)}
@@ -219,8 +231,8 @@ export default function PortalLayout({
               <Menu className="h-6 w-6" />
             </button>
 
-            <div>
-              <h1 className="text-lg font-bold sm:text-xl">
+            <div className="min-w-0">
+              <h1 className="break-words text-lg font-bold sm:text-xl">
                 {title}
               </h1>
 
@@ -232,7 +244,12 @@ export default function PortalLayout({
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+
+            {user.role === 'PATIENT' && (
+              <NotificationBell />
+            )}
+
             <div className="hidden text-right sm:block">
               <p className="text-sm font-semibold">
                 {user.name}

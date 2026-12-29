@@ -1,0 +1,64 @@
+[WebServer]
+[WebServer] > backend@1.0.0 start:e2e
+[WebServer] > node scripts/e2e-server.js
+[WebServer]
+[WebServer] [E2E] Database: mediflow_test
+[WebServer] [E2E] Backend port: 5001
+[WebServer] [E2E] Frontend port: 5174
+[WebServer] ================================
+[WebServer] MediFlow API
+[WebServer] Port: 5001
+[WebServer] Database: Connected
+[WebServer] Socket.IO: Ready
+[WebServer] ================================
+[WebServer]
+[WebServer] > frontend@0.0.0 dev:e2e
+[WebServer] > VITE_API_URL=http://localhost:5001/api vite --host localhost --port 5174 --strictPort --bypass-lock
+[WebServer]
+[WebServer]
+[WebServer]   VITE v8.4.6  ready in 243 ms
+[WebServer]
+[WebServer]   ➜  Local:   http://localhost:5174/
+
+Running 6 tests using 1 worker
+
+[SQA] Real booking committed to PostgreSQL
+[SQA] Private WebSocket notification received
+[SQA] Notification center and unread badge updated automatically
+[SQA] Read status persisted successfully
+[SQA] Live notification fixtures cleaned up
+  ✓  1 [chromium] › e2e/notifications.spec.js:709:3 › Database-backed notification delivery › NOTUI-10: Real booking delivers a private live notification (2.1s)
+[SQA] Notification connection interrupted
+[SQA] Notification persisted during interruption
+[SQA] Reconnection recovered the missed notification automatically
+[SQA] Notification recovery fixtures cleaned up
+  ✓  2 [chromium] › e2e/notifications.spec.js:906:3 › Database-backed notification delivery › NOTUI-11: Reconnection recovers a missed notification (2.9s)
+[SQA] Real booking committed to PostgreSQL
+[SQA] Private WebSocket notification received
+[SQA] Notification center and unread badge updated automatically
+[SQA] Read status persisted successfully
+[SQA] Live notification fixtures cleaned up
+  ✓  3 [chromium] › e2e/notifications.spec.js:709:3 › Database-backed notification delivery › NOTUI-10: Real booking delivers a private live notification (2.0s)
+[SQA] Notification connection interrupted
+[SQA] Notification persisted during interruption
+[SQA] Reconnection recovered the missed notification automatically
+[SQA] Notification recovery fixtures cleaned up
+  ✓  4 [chromium] › e2e/notifications.spec.js:906:3 › Database-backed notification delivery › NOTUI-11: Reconnection recovers a missed notification (2.4s)
+[SQA] Real booking committed to PostgreSQL
+[SQA] Private WebSocket notification received
+[SQA] Notification center and unread badge updated automatically
+[SQA] Read status persisted successfully
+[SQA] Live notification fixtures cleaned up
+  ✓  5 [chromium] › e2e/notifications.spec.js:709:3 › Database-backed notification delivery › NOTUI-10: Real booking delivers a private live notification (2.0s)
+[SQA] Notification connection interrupted
+[SQA] Notification persisted during interruption
+[SQA] Reconnection recovered the missed notification automatically
+[SQA] Notification recovery fixtures cleaned up
+  ✓  6 [chromium] › e2e/notifications.spec.js:906:3 › Database-backed notification delivery › NOTUI-11: Reconnection recovers a missed notification (2.9s)
+
+  6 passed (17.0s)
+
+To open last HTML report run:
+[36m[39m
+[36m  npx playwright show-report[39m
+[36m[39m

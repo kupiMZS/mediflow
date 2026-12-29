@@ -1,3 +1,5 @@
+import { cleanupAppointmentActivity } from './helpers/activity-cleanup.js'
+
 import {
   describe,
   it,
@@ -8,6 +10,10 @@ import {
 
 import { randomUUID } from 'node:crypto'
 import request from 'supertest'
+
+import {
+  cleanupAdministrativeActivity,
+} from './helpers/activity-cleanup.js'
 
 import app from '../src/app.js'
 import prisma from '../src/config/prisma.js'
@@ -247,6 +253,19 @@ afterAll(async () => {
   try {
     // Delete only records created by this test run.
     await prisma.$transaction(async tx => {
+      await cleanupAppointmentActivity(
+        tx,
+        fixtures.sessions
+      )
+
+      await cleanupAdministrativeActivity(
+        tx,
+        {
+          sessionIds: fixtures.sessions,
+          patientIds: fixtures.patients,
+        }
+      )
+
       await tx.appointment.deleteMany({
         where: {
           sessionId: {
@@ -1023,6 +1042,265 @@ describe('Appointment authorization integration', () => {
 
       expect(stored.appointments).toHaveLength(0)
       expect(stored.nextSerial).toBe(1)
+    }
+  )
+
+})
+
+describe('Administrative activity integration', () => {
+
+  async function getActor(role) {
+    return prisma.user.findUniqueOrThrow({
+      where: {
+        email: accounts[role][0],
+      },
+    })
+  }
+
+  function registrationData() {
+    const digits = randomUUID()
+      .replace(/\D/g, '')
+      .padEnd(8, '0')
+      .slice(0, 8)
+
+    return {
+      name: `SQA Patient ${randomUUID()}`,
+      phone: `018${digits}`,
+      dateOfBirth: '1995-01-01',
+    }
+  }
+
+  it('ACTADM-01: Session creation generates an audit record',
+    async () => {
+      const actor = await getActor('admin')
+
+      const response = await api(
+        'admin',
+        'post',
+        '/sessions'
+      ).send(scheduleData())
+
+      rememberSession(response)
+
+      expect(response.status).toBe(201)
+
+      const logs = await prisma.auditLog.findMany({
+        where: {
+          action: 'SESSION_CREATED',
+          entity: 'Session',
+          entityId: response.body.session.id,
+        },
+      })
+
+      expect(logs).toHaveLength(1)
+      expect(logs[0].actorId).toBe(actor.id)
+      expect(logs[0].details).toBeNull()
+
+      console.log(
+        '[SQA] Session creation audit verified'
+      )
+    }
+  )
+
+  it.each([
+    ['ACTADM-02', 'reception'],
+    ['ACTADM-03', 'admin'],
+  ])(
+    '%s: Patient registration by %s generates a private audit record',
+    async (_id, role) => {
+      const actor = await getActor(role)
+      const data = registrationData()
+
+      const response = await api(
+        role,
+        'post',
+        '/patients'
+      ).send(data)
+
+      if (response.body?.patient?.id) {
+        fixtures.patients.push(
+          response.body.patient.id
+        )
+      }
+
+      expect(response.status).toBe(201)
+
+      const logs = await prisma.auditLog.findMany({
+        where: {
+          action: 'PATIENT_REGISTERED',
+          entity: 'Patient',
+          entityId: response.body.patient.id,
+        },
+      })
+
+      expect(logs).toHaveLength(1)
+      expect(logs[0].actorId).toBe(actor.id)
+      expect(logs[0].details).toBeNull()
+
+      const serialized = JSON.stringify(logs[0])
+
+      expect(serialized).not.toContain(data.name)
+      expect(serialized).not.toContain(data.phone)
+      expect(serialized).not.toContain(
+        data.dateOfBirth
+      )
+
+      console.log(
+        '[SQA] Patient registration audit verified'
+      )
+    }
+  )
+
+  it.each([
+    [
+      'ACTADM-04',
+      'reception',
+      '/sessions',
+      'SESSION_CREATED',
+    ],
+    [
+      'ACTADM-05',
+      'patient',
+      '/patients',
+      'PATIENT_REGISTERED',
+    ],
+  ])(
+    '%s: Unauthorized operation generates no audit record',
+    async (_id, role, endpoint, action) => {
+      const actor = await getActor(role)
+
+      const where = {
+        actorId: actor.id,
+        action,
+      }
+
+      const before = await prisma.auditLog.count({
+        where,
+      })
+
+      const data =
+        endpoint === '/sessions'
+          ? scheduleData()
+          : registrationData()
+
+      const response = await api(
+        role,
+        'post',
+        endpoint
+      ).send(data)
+
+      rememberSession(response)
+
+      if (response.body?.patient?.id) {
+        fixtures.patients.push(
+          response.body.patient.id
+        )
+      }
+
+      expect(response.status).toBe(403)
+
+      const after = await prisma.auditLog.count({
+        where,
+      })
+
+      expect(after).toBe(before)
+    }
+  )
+
+  it('ACTADM-06: Audit failure rolls back session creation',
+    async () => {
+      const { createSession } =
+        await import(
+          '../src/modules/sessions/sessions.service.js'
+        )
+
+      const data = scheduleData()
+
+      const actor = {
+        id: randomUUID(),
+        role: 'ADMIN',
+      }
+
+      const where = {
+        doctorId: data.doctorId,
+        branchId: data.branchId,
+        startsAt: new Date(data.startsAt),
+      }
+
+      try {
+        await expect(
+          createSession(data, actor)
+        ).rejects.toMatchObject({
+          code: 'P2003',
+        })
+
+        expect(
+          await prisma.session.count({ where })
+        ).toBe(0)
+
+        console.log(
+          '[SQA] Session creation rollback verified'
+        )
+
+      } finally {
+        const remaining =
+          await prisma.session.findMany({
+            where,
+            select: { id: true },
+          })
+
+        fixtures.sessions.push(
+          ...remaining.map(item => item.id)
+        )
+      }
+    }
+  )
+
+  it('ACTADM-07: Audit failure rolls back patient registration',
+    async () => {
+      const { createPatient } =
+        await import(
+          '../src/modules/patients/patients.service.js'
+        )
+
+      const data = registrationData()
+
+      const actor = {
+        id: randomUUID(),
+        role: 'ADMIN',
+      }
+
+      const where = {
+        name: data.name,
+        phone: data.phone,
+      }
+
+      try {
+        await expect(
+          createPatient(data, actor)
+        ).rejects.toMatchObject({
+          code: 'P2003',
+        })
+
+        expect(
+          await prisma.patient.count({ where })
+        ).toBe(0)
+
+        console.log(
+          '[SQA] Patient registration rollback verified'
+        )
+
+      } finally {
+        const remaining =
+          await prisma.patient.findMany({
+            where,
+            select: { id: true },
+          })
+
+        fixtures.patients.push(
+          ...remaining.map(item => item.id)
+        )
+      }
     }
   )
 

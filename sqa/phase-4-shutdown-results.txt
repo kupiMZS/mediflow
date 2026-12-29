@@ -1,0 +1,17 @@
+
+> backend@1.0.0 test:shutdown
+> node scripts/test-shutdown.js
+
+================================
+MediFlow API
+Port: 46693
+Database: Connected
+Socket.IO: Ready
+================================
+[SQA] Active authenticated socket established
+[Shutdown] Received SIGTERM
+[Shutdown] Closing Socket.IO and HTTP server
+[Shutdown] Disconnecting database
+[Shutdown] Completed successfully
+[SQA] Shutdown duration: 16ms
+SUCCESS: Graceful shutdown test passed
