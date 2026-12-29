@@ -8,6 +8,7 @@ import {
 
 import {
   HeartPulse,
+  Activity,
   UsersRound,
   LayoutDashboard,
   CalendarPlus,
@@ -21,6 +22,18 @@ import {
 import { useAuth } from '../../context/AuthContext'
 
 const navigation = {
+  DOCTOR: [
+    {
+      label: 'Overview',
+      path: '/dashboard',
+      icon: LayoutDashboard,
+    },
+    {
+      label: 'Patient queue',
+      path: '/doctor/queue',
+      icon: Activity,
+    },
+  ],
   ADMIN: [
     {
       label: 'Overview',

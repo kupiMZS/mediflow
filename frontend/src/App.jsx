@@ -17,6 +17,7 @@ import PatientManagement from './pages/reception/PatientManagement'
 import AppointmentManagement from './pages/reception/AppointmentManagement'
 
 import SessionManagement from './pages/admin/SessionManagement'
+import DoctorQueue from './pages/doctor/DoctorQueue'
 
 export default function App() {
   return (
@@ -62,6 +63,11 @@ export default function App() {
           <Route
             path="/admin/sessions"
             element={<SessionManagement />}
+          />
+
+          <Route
+            path="/doctor/queue"
+            element={<DoctorQueue />}
           />
 
           <Route
