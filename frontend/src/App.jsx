@@ -9,6 +9,7 @@ import { AuthProvider } from './context/AuthContext'
 import NotificationProvider from './context/NotificationProvider'
 
 import Login from './pages/Login'
+import { lazy, Suspense } from 'react'
 import Dashboard from './pages/Dashboard'
 
 import BookAppointment from './pages/patient/BookAppointment'
@@ -22,6 +23,25 @@ import SessionManagement from './pages/admin/SessionManagement'
 import AuditLogs from './pages/admin/AuditLogs'
 import DoctorQueue from './pages/doctor/DoctorQueue'
 
+const Landing = lazy(() => import('./pages/Landing'))
+
+function LandingFallback() {
+  return (
+    <div
+      role="status"
+      className="min-h-screen flex items-center justify-center bg-slate-950 text-teal-400"
+    >
+      <div className="text-center">
+        <div className="mx-auto mb-4 h-10 w-10 rounded-full border-2 border-teal-400/20 border-t-teal-400 motion-safe:animate-spin" />
+        <p className="text-lg font-semibold">MediFlow</p>
+        <p className="mt-2 text-sm text-slate-400">
+          Loading workspace...
+        </p>
+      </div>
+    </div>
+  )
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -31,7 +51,11 @@ export default function App() {
 
           <Route
             path="/"
-            element={<Navigate to="/login" replace />}
+            element={
+              <Suspense fallback={<LandingFallback />}>
+                <Landing />
+              </Suspense>
+            }
           />
 
           <Route

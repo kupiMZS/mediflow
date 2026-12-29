@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 
 import {
   ArrowRight,
@@ -152,6 +152,15 @@ export default function Login() {
       <section className="flex items-center justify-center bg-slate-50 px-6 py-12">
 
         <div className="w-full max-w-md">
+
+          <Link
+            to="/"
+            className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-teal-700 hover:text-teal-900"
+          >
+            <span aria-hidden="true">←</span>
+            Back to MediFlow
+          </Link>
+
 
           <div className="mb-10 lg:hidden">
             <Brand />
