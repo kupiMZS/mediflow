@@ -1,3 +1,5 @@
+import { registerQueueHandlers } from './socket.rooms.js'
+import { setSocketServer } from './socket.events.js'
 import { Server } from 'socket.io'
 
 import { env } from '../config/env.js'
@@ -29,6 +31,8 @@ export function initializeSocketServer(
     pingTimeout: 20000,
   })
 
+  setSocketServer(io)
+
   io.use(authenticateSocket)
 
   io.on('connection', (socket) => {
@@ -55,6 +59,8 @@ export function initializeSocketServer(
     socket.on('disconnect', () => {
       clearTimeout(expiryTimer)
     })
+
+    registerQueueHandlers(socket)
 
     socket.emit('connection:ready', {
       userId: user.id,

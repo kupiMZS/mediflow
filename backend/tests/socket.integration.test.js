@@ -425,3 +425,642 @@ describe('Authenticated Socket.IO connections', () => {
     )
   })
 })
+
+function socketRequest(socket, event, payload) {
+  return new Promise((resolve, reject) => {
+    socket.timeout(3000).emit(
+      event,
+      payload,
+      (error, response) => {
+        if (error) return reject(error)
+        resolve(response)
+      }
+    )
+  })
+}
+
+function subscribe(socket, sessionId) {
+  return socketRequest(
+    socket,
+    'queue:subscribe',
+    { sessionId }
+  )
+}
+
+function waitForUpdate(socket) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      socket.off('queue:updated', handler)
+      reject(new Error('Queue update not received'))
+    }, 3000)
+
+    function handler(event) {
+      clearTimeout(timer)
+      resolve(event)
+    }
+
+    socket.once('queue:updated', handler)
+  })
+}
+
+async function observeUpdates(socket, action) {
+  const events = []
+
+  const handler = event => events.push(event)
+
+  socket.on('queue:updated', handler)
+
+  try {
+    await action()
+
+    await new Promise(resolve => {
+      setTimeout(resolve, 200)
+    })
+
+    return events
+  } finally {
+    socket.off('queue:updated', handler)
+  }
+}
+
+describe('Authorized real-time queue rooms', () => {
+  let sessionA
+  let sessionB
+  let appointmentA
+  let receptionUser
+
+  const fixtureSessionIds = []
+
+  beforeAll(async () => {
+    const dhaka = await prisma.branch.findUnique({
+      where: { name: 'Dhaka Branch' },
+    })
+
+    const mymensingh =
+      await prisma.branch.findUnique({
+        where: { name: 'Mymensingh Branch' },
+      })
+
+    const doctorA = await prisma.doctor.findFirst({
+      where: {
+        user: {
+          email: 'doctor@mediflow.demo',
+        },
+      },
+    })
+
+    const doctorB = await prisma.doctor.findFirst({
+      where: {
+        user: {
+          email: 'doctor2@mediflow.demo',
+        },
+      },
+    })
+
+    const patient = await prisma.patient.findUnique({
+      where: { userId: patientUser.id },
+    })
+
+    receptionUser = await prisma.user.findUnique({
+      where: {
+        email: 'reception@mediflow.demo',
+      },
+    })
+
+    expect(dhaka).not.toBeNull()
+    expect(mymensingh).not.toBeNull()
+    expect(doctorA).not.toBeNull()
+    expect(doctorB).not.toBeNull()
+    expect(patient).not.toBeNull()
+
+    const now = Date.now()
+
+    sessionA = await prisma.session.create({
+      data: {
+        doctorId: doctorA.id,
+        branchId: dhaka.id,
+        startsAt: new Date(now - 3600000),
+        endsAt: new Date(now + 7200000),
+        capacity: 10,
+        nextSerial: 2,
+        status: 'OPEN',
+      },
+    })
+
+    fixtureSessionIds.push(sessionA.id)
+
+    sessionB = await prisma.session.create({
+      data: {
+        doctorId: doctorB.id,
+        branchId: mymensingh.id,
+        startsAt: new Date(now - 3600000),
+        endsAt: new Date(now + 7200000),
+        capacity: 10,
+        nextSerial: 1,
+        status: 'OPEN',
+      },
+    })
+
+    fixtureSessionIds.push(sessionB.id)
+
+    appointmentA = await prisma.appointment.create({
+      data: {
+        patientId: patient.id,
+        sessionId: sessionA.id,
+        serial: 1,
+        status: 'BOOKED',
+      },
+    })
+  })
+
+  afterAll(async () => {
+    await prisma.$transaction([
+      prisma.appointment.deleteMany({
+        where: {
+          sessionId: {
+            in: fixtureSessionIds,
+          },
+        },
+      }),
+
+      prisma.session.deleteMany({
+        where: {
+          id: {
+            in: fixtureSessionIds,
+          },
+        },
+      }),
+    ])
+
+    console.log(
+      '[SQA] Real-time room fixtures cleaned up'
+    )
+  })
+
+  it.each([
+    'patient',
+    'reception',
+    'doctor',
+    'admin',
+  ])(
+    'SOC-13: Allows authorized %s room access',
+    async role => {
+      const { socket } = await connectSocket({
+        token: tokens[role],
+      })
+
+      try {
+        const result = await subscribe(
+          socket,
+          sessionA.id
+        )
+
+        expect(result.ok).toBe(true)
+        expect(result.sessionId).toBe(sessionA.id)
+      } finally {
+        socket.disconnect()
+      }
+    }
+  )
+
+  it.each([
+    'patient',
+    'reception',
+    'doctor',
+  ])(
+    'SOC-14: Denies unauthorized %s room access',
+    async role => {
+      const { socket } = await connectSocket({
+        token: tokens[role],
+      })
+
+      try {
+        const result = await subscribe(
+          socket,
+          sessionB.id
+        )
+
+        expect(result.ok).toBe(false)
+
+        expect(result.code).toBe(
+          'ROOM_ACCESS_DENIED'
+        )
+      } finally {
+        socket.disconnect()
+      }
+    }
+  )
+
+  it('SOC-15: Allows admin access across branches', async () => {
+    const { socket } = await connectSocket({
+      token: tokens.admin,
+    })
+
+    try {
+      expect(
+        (await subscribe(socket, sessionA.id)).ok
+      ).toBe(true)
+
+      expect(
+        (await subscribe(socket, sessionB.id)).ok
+      ).toBe(true)
+    } finally {
+      socket.disconnect()
+    }
+  })
+
+  it('SOC-16: Rejects nonexistent sessions', async () => {
+    const { socket } = await connectSocket({
+      token: tokens.admin,
+    })
+
+    try {
+      const result = await subscribe(
+        socket,
+        'nonexistent-session'
+      )
+
+      expect(result.ok).toBe(false)
+
+      expect(result.code).toBe(
+        'ROOM_ACCESS_DENIED'
+      )
+    } finally {
+      socket.disconnect()
+    }
+  })
+
+  it.each([
+    {},
+    { sessionId: '' },
+    { sessionId: 123 },
+    { sessionId: 'x'.repeat(101) },
+    { sessionId: 'valid', role: 'ADMIN' },
+  ])(
+    'SOC-17: Rejects malformed subscription payload %j',
+    async payload => {
+      const { socket } = await connectSocket({
+        token: tokens.patient,
+      })
+
+      try {
+        const result = await socketRequest(
+          socket,
+          'queue:subscribe',
+          payload
+        )
+
+        expect(result.ok).toBe(false)
+
+        expect(result.code).toBe(
+          'VALIDATION_ERROR'
+        )
+      } finally {
+        socket.disconnect()
+      }
+    }
+  )
+
+  it('SOC-18: Supports idempotent subscription', async () => {
+    const { socket } = await connectSocket({
+      token: tokens.patient,
+    })
+
+    try {
+      expect(
+        (await subscribe(socket, sessionA.id)).ok
+      ).toBe(true)
+
+      expect(
+        (await subscribe(socket, sessionA.id)).ok
+      ).toBe(true)
+    } finally {
+      socket.disconnect()
+    }
+  })
+
+  it('SOC-19: Broadcasts a privacy-safe update', async () => {
+    const { publishQueueUpdate } =
+      await import(
+        '../src/sockets/socket.events.js'
+      )
+
+    const { socket } = await connectSocket({
+      token: tokens.patient,
+    })
+
+    try {
+      expect(
+        (await subscribe(socket, sessionA.id)).ok
+      ).toBe(true)
+
+      const update = waitForUpdate(socket)
+
+      await publishQueueUpdate(sessionA.id)
+
+      const event = await update
+
+      expect(event.sessionId).toBe(sessionA.id)
+
+      expect(
+        Object.keys(event).sort()
+      ).toEqual([
+        'sessionId',
+        'updatedAt',
+      ])
+
+      expect(
+        Number.isNaN(Date.parse(event.updatedAt))
+      ).toBe(false)
+    } finally {
+      socket.disconnect()
+    }
+  })
+
+  it('SOC-20: Isolates updates between rooms', async () => {
+    const { publishQueueUpdate } =
+      await import(
+        '../src/sockets/socket.events.js'
+      )
+
+    const { socket } = await connectSocket({
+      token: tokens.admin,
+    })
+
+    try {
+      expect(
+        (await subscribe(socket, sessionB.id)).ok
+      ).toBe(true)
+
+      const events = await observeUpdates(
+        socket,
+        () => publishQueueUpdate(sessionA.id)
+      )
+
+      expect(events).toHaveLength(0)
+    } finally {
+      socket.disconnect()
+    }
+  })
+
+  it('SOC-21: Stops updates after unsubscription', async () => {
+    const { publishQueueUpdate } =
+      await import(
+        '../src/sockets/socket.events.js'
+      )
+
+    const { socket } = await connectSocket({
+      token: tokens.patient,
+    })
+
+    try {
+      expect(
+        (await subscribe(socket, sessionA.id)).ok
+      ).toBe(true)
+
+      const result = await socketRequest(
+        socket,
+        'queue:unsubscribe',
+        { sessionId: sessionA.id }
+      )
+
+      expect(result.ok).toBe(true)
+
+      const events = await observeUpdates(
+        socket,
+        () => publishQueueUpdate(sessionA.id)
+      )
+
+      expect(events).toHaveLength(0)
+    } finally {
+      socket.disconnect()
+    }
+  })
+
+  it('SOC-22: Revokes access when an account is disabled', async () => {
+    const { publishQueueUpdate } =
+      await import(
+        '../src/sockets/socket.events.js'
+      )
+
+    const { socket } = await connectSocket({
+      token: tokens.patient,
+    })
+
+    try {
+      expect(
+        (await subscribe(socket, sessionA.id)).ok
+      ).toBe(true)
+
+      await prisma.user.update({
+        where: { id: patientUser.id },
+        data: { isActive: false },
+      })
+
+      const events = await observeUpdates(
+        socket,
+        () => publishQueueUpdate(sessionA.id)
+      )
+
+      expect(events).toHaveLength(0)
+
+      expect(
+        (await subscribe(socket, sessionA.id)).ok
+      ).toBe(false)
+    } finally {
+      await prisma.user.update({
+        where: { id: patientUser.id },
+        data: {
+          isActive: patientUser.isActive,
+        },
+      })
+
+      socket.disconnect()
+    }
+  })
+
+  it('SOC-23: Revokes receptionist access after branch removal', async () => {
+    const { publishQueueUpdate } =
+      await import(
+        '../src/sockets/socket.events.js'
+      )
+
+    const { socket } = await connectSocket({
+      token: tokens.reception,
+    })
+
+    const assignment = {
+      userId: receptionUser.id,
+      branchId: sessionA.branchId,
+    }
+
+    try {
+      expect(
+        (await subscribe(socket, sessionA.id)).ok
+      ).toBe(true)
+
+      await prisma.staffBranch.delete({
+        where: {
+          userId_branchId: assignment,
+        },
+      })
+
+      const events = await observeUpdates(
+        socket,
+        () => publishQueueUpdate(sessionA.id)
+      )
+
+      expect(events).toHaveLength(0)
+
+      expect(
+        (await subscribe(socket, sessionA.id)).ok
+      ).toBe(false)
+    } finally {
+      await prisma.staffBranch.upsert({
+        where: {
+          userId_branchId: assignment,
+        },
+        create: assignment,
+        update: {},
+      })
+
+      socket.disconnect()
+    }
+  })
+
+  it('SOC-24: Broadcasts after successful patient check-in', async () => {
+    const { socket } = await connectSocket({
+      token: tokens.patient,
+    })
+
+    try {
+      expect(
+        (await subscribe(socket, sessionA.id)).ok
+      ).toBe(true)
+
+      const update = waitForUpdate(socket)
+
+      const response = await request(app)
+        .patch(
+          `/api/queue/appointments/${appointmentA.id}/check-in`
+        )
+        .set(
+          'Authorization',
+          `Bearer ${tokens.reception}`
+        )
+
+      const event = await update
+
+      expect(response.status).toBe(200)
+      expect(event.sessionId).toBe(sessionA.id)
+
+      const stored =
+        await prisma.appointment.findUnique({
+          where: { id: appointmentA.id },
+        })
+
+      expect(stored.status).toBe('CHECKED_IN')
+
+      console.log(
+        '[SQA] Committed check-in triggered live queue update'
+      )
+    } finally {
+      socket.disconnect()
+    }
+  })
+
+  it('SOC-25: Does not broadcast rejected operations', async () => {
+    const { socket } = await connectSocket({
+      token: tokens.patient,
+    })
+
+    try {
+      expect(
+        (await subscribe(socket, sessionA.id)).ok
+      ).toBe(true)
+
+      const events = await observeUpdates(
+        socket,
+        async () => {
+          const response = await request(app)
+            .patch(
+              `/api/queue/appointments/${appointmentA.id}/check-in`
+            )
+            .set(
+              'Authorization',
+              `Bearer ${tokens.patient}`
+            )
+
+          expect(response.status).toBe(403)
+        }
+      )
+
+      expect(events).toHaveLength(0)
+    } finally {
+      socket.disconnect()
+    }
+  })
+
+  it('SOC-26: Broadcasts after Call Next and completion', async () => {
+    const { socket } = await connectSocket({
+      token: tokens.patient,
+    })
+
+    try {
+      expect(
+        (await subscribe(socket, sessionA.id)).ok
+      ).toBe(true)
+
+      // Make this test independent of SOC-24.
+      await prisma.appointment.update({
+        where: { id: appointmentA.id },
+        data: {
+          status: 'CHECKED_IN',
+          checkedInAt: new Date(),
+          calledAt: null,
+          completedAt: null,
+        },
+      })
+
+      const calledUpdate = waitForUpdate(socket)
+
+      const called = await request(app)
+        .post(
+          `/api/queue/sessions/${sessionA.id}/call-next`
+        )
+        .set(
+          'Authorization',
+          `Bearer ${tokens.doctor}`
+        )
+
+      expect(
+        (await calledUpdate).sessionId
+      ).toBe(sessionA.id)
+
+      expect(called.status).toBe(200)
+
+      const completedUpdate = waitForUpdate(socket)
+
+      const completed = await request(app)
+        .patch(
+          `/api/queue/appointments/${appointmentA.id}/complete`
+        )
+        .set(
+          'Authorization',
+          `Bearer ${tokens.doctor}`
+        )
+
+      expect(
+        (await completedUpdate).sessionId
+      ).toBe(sessionA.id)
+
+      expect(completed.status).toBe(200)
+
+      console.log(
+        '[SQA] Call Next and completion broadcasts verified'
+      )
+    } finally {
+      socket.disconnect()
+    }
+  })
+})

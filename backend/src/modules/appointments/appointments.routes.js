@@ -1,3 +1,4 @@
+import { publishQueueUpdate } from '../../sockets/socket.events.js'
 import { Router } from 'express'
 
 import {
@@ -46,6 +47,8 @@ router.post(
       req.user
     )
 
+    await publishQueueUpdate(appointment.sessionId)
+
     res.status(201).json({
       message: 'Appointment booked successfully',
       appointment,
@@ -62,6 +65,8 @@ router.patch(
       req.validated.id,
       req.user
     )
+
+    await publishQueueUpdate(appointment.sessionId)
 
     res.json({
       message: 'Appointment cancelled successfully',

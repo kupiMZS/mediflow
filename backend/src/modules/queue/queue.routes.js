@@ -1,3 +1,4 @@
+import { publishQueueUpdate } from '../../sockets/socket.events.js'
 import { Router } from 'express'
 
 import {
@@ -43,6 +44,8 @@ router.patch(
         req.user
       )
 
+    await publishQueueUpdate(appointment.sessionId)
+
     res.json({
       message: 'Patient checked in successfully',
       appointment,
@@ -67,6 +70,8 @@ router.post(
         req.validated.sessionId,
         req.user
       )
+
+    await publishQueueUpdate(appointment.sessionId)
 
     res.json({
       message: 'Next patient called successfully',
@@ -93,6 +98,8 @@ router.patch(
         req.user
       )
 
+    await publishQueueUpdate(appointment.sessionId)
+
     res.json({
       message: 'Consultation completed successfully',
       appointment,
@@ -116,6 +123,8 @@ router.patch(
         req.validated.id,
         req.user
       )
+
+    await publishQueueUpdate(appointment.sessionId)
 
     res.json({
       message: 'Patient marked as no-show',
