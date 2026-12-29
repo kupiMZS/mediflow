@@ -16,7 +16,8 @@
     "test:db:migrate": "node scripts/test-db.js migrate",
     "test:db:seed": "node scripts/test-db.js seed",
     "start:e2e": "node scripts/e2e-server.js",
-    "test:shutdown": "node scripts/test-shutdown.js"
+    "test:shutdown": "node scripts/test-shutdown.js",
+    "db:deploy": "prisma migrate deploy"
   },
   "keywords": [],
   "author": "",
@@ -39,5 +40,11 @@
     "socket.io-client": "4.8.4",
     "supertest": "^7.3.2",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "deepmerge-ts": "8.0.0",
+      "effect": "3.22.6"
+    }
   }
 }
