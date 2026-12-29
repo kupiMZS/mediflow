@@ -97,6 +97,34 @@ export default function Dashboard() {
       </aside>
 
       <main className="min-w-0 flex-1">
+      {/* MEDIFLOW_DOCTOR_ACTIONS */}
+      {user.role === 'DOCTOR' && (
+        <section className="p-4 sm:p-6">
+          <PortalLink
+            to="/doctor/queue"
+            className="group block rounded-2xl bg-teal-600 p-6 text-white shadow-sm transition hover:bg-teal-700"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <Activity className="h-8 w-8 text-teal-100" />
+              <ArrowUpRight className="h-5 w-5 transition group-hover:-translate-y-1 group-hover:translate-x-1" />
+            </div>
+
+            <p className="mt-5 text-xs font-semibold uppercase tracking-widest text-teal-100">
+              Consultation management
+            </p>
+
+            <h2 className="mt-2 text-xl font-bold">
+              Open doctor queue
+            </h2>
+
+            <p className="mt-2 text-sm text-teal-50">
+              Manage waiting patients, call the next serial
+              and complete consultations.
+            </p>
+          </PortalLink>
+        </section>
+      )}
+
       {/* MEDIFLOW_ADMIN_ACTIONS */}
       {user.role === 'ADMIN' && (
         <section className="grid gap-4 p-4 sm:p-6">

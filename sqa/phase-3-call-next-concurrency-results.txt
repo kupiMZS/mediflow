@@ -1,0 +1,136 @@
+
+CALL NEXT CONCURRENCY RUN 1 OF 5
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/kabbo/projects/mediflow/backend[39m
+
+[90mstderr[2m | tests/queue.integration.test.js
+[22m[39m◇ injected env (6) from .env
+
+[90mstdout[2m | tests/queue.integration.test.js
+[22m[39m[SQA] Using isolated mediflow_test database
+
+[90mstdout[2m | tests/queue.integration.test.js[2m > [22m[2mDoctor Call Next integration[2m > [22m[2mQUE-25: Concurrent Call Next cannot activate two patients
+[22m[39m[SQA] Call Next race: 1 active consultation, 1 waiting patient, 0 duplicate active consultations
+
+[90mstdout[2m | tests/queue.integration.test.js[2m > [22m[2mDoctor Call Next integration[2m > [22m[2mQUE-26: Database rejects multiple active consultations
+[22m[39m[SQA] Database constraint verified: multiple active consultations rejected
+
+[90mstdout[2m | tests/queue.integration.test.js
+[22m[39m[SQA] Queue test fixtures cleaned up
+
+ [32m✓[39m tests/queue.integration.test.js [2m([22m[2m33 tests[22m[2m | [22m[33m31 skipped[39m[2m)[22m[33m 1284[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[2m | [22m[33m31 skipped[39m[90m (33)[39m
+[2m   Start at [22m 08:49:56
+[2m   Duration [22m 1.83s[2m (tests 76%, import 17%, transform 5%, setup 1%)[22m
+
+
+CALL NEXT CONCURRENCY RUN 2 OF 5
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/kabbo/projects/mediflow/backend[39m
+
+[90mstdout[2m | tests/queue.integration.test.js
+[22m[39m[SQA] Using isolated mediflow_test database
+
+[90mstderr[2m | tests/queue.integration.test.js
+[22m[39m◇ injected env (6) from .env
+
+[90mstdout[2m | tests/queue.integration.test.js[2m > [22m[2mDoctor Call Next integration[2m > [22m[2mQUE-25: Concurrent Call Next cannot activate two patients
+[22m[39m[SQA] Call Next race: 1 active consultation, 1 waiting patient, 0 duplicate active consultations
+
+[90mstdout[2m | tests/queue.integration.test.js[2m > [22m[2mDoctor Call Next integration[2m > [22m[2mQUE-26: Database rejects multiple active consultations
+[22m[39m[SQA] Database constraint verified: multiple active consultations rejected
+
+[90mstdout[2m | tests/queue.integration.test.js
+[22m[39m[SQA] Queue test fixtures cleaned up
+
+ [32m✓[39m tests/queue.integration.test.js [2m([22m[2m33 tests[22m[2m | [22m[33m31 skipped[39m[2m)[22m[33m 1266[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[2m | [22m[33m31 skipped[39m[90m (33)[39m
+[2m   Start at [22m 08:49:59
+[2m   Duration [22m 1.67s[2m (tests 81%, import 14%, transform 4%, setup 1%)[22m
+
+
+CALL NEXT CONCURRENCY RUN 3 OF 5
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/kabbo/projects/mediflow/backend[39m
+
+[90mstderr[2m | tests/queue.integration.test.js
+[22m[39m◇ injected env (6) from .env
+
+[90mstdout[2m | tests/queue.integration.test.js
+[22m[39m[SQA] Using isolated mediflow_test database
+
+[90mstdout[2m | tests/queue.integration.test.js[2m > [22m[2mDoctor Call Next integration[2m > [22m[2mQUE-25: Concurrent Call Next cannot activate two patients
+[22m[39m[SQA] Call Next race: 1 active consultation, 1 waiting patient, 0 duplicate active consultations
+
+[90mstdout[2m | tests/queue.integration.test.js[2m > [22m[2mDoctor Call Next integration[2m > [22m[2mQUE-26: Database rejects multiple active consultations
+[22m[39m[SQA] Database constraint verified: multiple active consultations rejected
+
+[90mstdout[2m | tests/queue.integration.test.js
+[22m[39m[SQA] Queue test fixtures cleaned up
+
+ [32m✓[39m tests/queue.integration.test.js [2m([22m[2m33 tests[22m[2m | [22m[33m31 skipped[39m[2m)[22m[33m 1258[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[2m | [22m[33m31 skipped[39m[90m (33)[39m
+[2m   Start at [22m 08:50:01
+[2m   Duration [22m 1.66s[2m (tests 81%, import 14%, transform 4%, setup 1%)[22m
+
+
+CALL NEXT CONCURRENCY RUN 4 OF 5
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/kabbo/projects/mediflow/backend[39m
+
+[90mstdout[2m | tests/queue.integration.test.js
+[22m[39m[SQA] Using isolated mediflow_test database
+
+[90mstderr[2m | tests/queue.integration.test.js
+[22m[39m◇ injected env (6) from .env
+
+[90mstdout[2m | tests/queue.integration.test.js[2m > [22m[2mDoctor Call Next integration[2m > [22m[2mQUE-25: Concurrent Call Next cannot activate two patients
+[22m[39m[SQA] Call Next race: 1 active consultation, 1 waiting patient, 0 duplicate active consultations
+
+[90mstdout[2m | tests/queue.integration.test.js[2m > [22m[2mDoctor Call Next integration[2m > [22m[2mQUE-26: Database rejects multiple active consultations
+[22m[39m[SQA] Database constraint verified: multiple active consultations rejected
+
+[90mstdout[2m | tests/queue.integration.test.js
+[22m[39m[SQA] Queue test fixtures cleaned up
+
+ [32m✓[39m tests/queue.integration.test.js [2m([22m[2m33 tests[22m[2m | [22m[33m31 skipped[39m[2m)[22m[33m 1258[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[2m | [22m[33m31 skipped[39m[90m (33)[39m
+[2m   Start at [22m 08:50:03
+[2m   Duration [22m 1.66s[2m (tests 81%, import 14%, transform 4%, setup 1%)[22m
+
+
+CALL NEXT CONCURRENCY RUN 5 OF 5
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/kabbo/projects/mediflow/backend[39m
+
+[90mstderr[2m | tests/queue.integration.test.js
+[22m[39m◇ injected env (6) from .env
+
+[90mstdout[2m | tests/queue.integration.test.js
+[22m[39m[SQA] Using isolated mediflow_test database
+
+[90mstdout[2m | tests/queue.integration.test.js[2m > [22m[2mDoctor Call Next integration[2m > [22m[2mQUE-25: Concurrent Call Next cannot activate two patients
+[22m[39m[SQA] Call Next race: 1 active consultation, 1 waiting patient, 0 duplicate active consultations
+
+[90mstdout[2m | tests/queue.integration.test.js[2m > [22m[2mDoctor Call Next integration[2m > [22m[2mQUE-26: Database rejects multiple active consultations
+[22m[39m[SQA] Database constraint verified: multiple active consultations rejected
+
+[90mstdout[2m | tests/queue.integration.test.js
+[22m[39m[SQA] Queue test fixtures cleaned up
+
+ [32m✓[39m tests/queue.integration.test.js [2m([22m[2m33 tests[22m[2m | [22m[33m31 skipped[39m[2m)[22m[33m 1285[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[2m | [22m[33m31 skipped[39m[90m (33)[39m
+[2m   Start at [22m 08:50:06
+[2m   Duration [22m 1.69s[2m (tests 81%, import 14%, transform 4%, setup 1%)[22m
+
+SUCCESS: All 10 repeated Call Next tests passed.
