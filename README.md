@@ -2,30 +2,75 @@
 
 # MediFlow
 
-[![MediFlow](docs/assets/mediflow-hero.gif)](https://mediflow-sandy-eta.vercel.app)
+<a href="https://mediflow-sandy-eta.vercel.app">
+  <img src="docs/assets/mediflow-hero.gif"
+       width="100%"
+       alt="MediFlow — Healthcare without the wait">
+</a>
+
+### Healthcare without the wait.
 
 **Multi-branch appointment booking & real-time patient queue management**
 
-[![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
-[![React](https://img.shields.io/badge/React-19-087EA4?logo=react&logoColor=white)](https://react.dev/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![CI](https://github.com/kupiMZS/mediflow/actions/workflows/ci.yml/badge.svg)](https://github.com/kupiMZS/mediflow/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/Automated_tests-396_passed-198754)
-![Audit](https://img.shields.io/badge/npm_audit-0_reported_vulnerabilities-198754)
+<p>
+  <a href="https://mediflow-sandy-eta.vercel.app">
+    <img src="docs/assets/button-demo.svg" width="190" alt="Live Demo">
+  </a>
+  <a href="https://mediflow-6aqj.onrender.com/api/health">
+    <img src="docs/assets/button-api.svg" width="190" alt="API Health">
+  </a>
+  <a href="https://github.com/kupiMZS/mediflow/actions">
+    <img src="docs/assets/button-ci.svg" width="190" alt="CI Pipeline">
+  </a>
+  <a href="#documentation">
+    <img src="docs/assets/button-docs.svg" width="190" alt="Documentation">
+  </a>
+</p>
 
+**403 automated tests passed · 60 additional checks · 4 user roles**
 
-[![Live Demo](https://img.shields.io/badge/LIVE%20DEMO-Open%20MediFlow-008f88?style=for-the-badge&logo=vercel&logoColor=white)](https://mediflow-sandy-eta.vercel.app)
-[![API Health](https://img.shields.io/badge/API-Health%20Check-0F172A?style=for-the-badge&logo=render&logoColor=white)](https://mediflow-6aqj.onrender.com/api/health)
+[Overview](#overview) •
+[Features](#features) •
+[Technology](#technology-stack) •
+[Architecture](#system-architecture) •
+[Testing](#software-quality-assurance) •
+[Setup](#local-development)
 
-[**Open live demo**](https://mediflow-sandy-eta.vercel.app) · [Screenshots](#features) · [Architecture](#system-architecture) · [Getting started](#local-development) · [Testing](#software-quality-assurance) · [Deployment](#cloud-deployment-and-cicd)
+<img src="docs/assets/section-divider.svg" width="100%" alt="Section divider">
 
 </div>
 
-[![MediFlow sign-in page with email and password fields](docs/screenshots/login.webp)](https://mediflow-sandy-eta.vercel.app)
+### Application Preview
 
-**Demo access** · Sign in with an assigned demo account. Public registration is disabled. Use fictional data only.
+[![MediFlow animated landing page](docs/screenshots/landing-desktop.png)](https://mediflow-sandy-eta.vercel.app)
+
+<p align="center">
+  <a href="docs/screenshots/landing-full.png">Full Desktop Preview</a>
+  &nbsp;·&nbsp;
+  <a href="docs/screenshots/landing-mobile.png">Mobile Preview</a>
+  &nbsp;·&nbsp;
+  <a href="https://mediflow-sandy-eta.vercel.app">Launch Live Application</a>
+</p>
+
+<details>
+<summary>View the sign-in interface</summary>
+
+[![MediFlow sign-in page](docs/screenshots/login.webp)](https://mediflow-sandy-eta.vercel.app/login)
+
+</details>
+
+> **Demo access:** Sign in with an assigned demonstration account.
+> Public registration is disabled. Use fictional data only.
 
 ## Overview
+
+
+<p align="center">
+  <img src="docs/assets/project-highlights.svg"
+       width="100%"
+       alt="Transactional booking, real-time queues, role-based access and audit logging">
+</p>
+
 
 MediFlow is a full-stack academic software engineering project that connects patients, receptionists, doctors and administrators through a unified appointment and queue management platform.
 
@@ -38,26 +83,56 @@ Traditional appointment workflows can leave patients uncertain about waiting tim
 | Quality indicator | Verified result |
 |---|---:|
 | Backend automated tests | 285 passed |
-| Playwright browser tests | 111 passed |
+| Playwright browser tests | 118 passed |
 | Cloud authentication, authorization and WebSocket checks | 52 passed |
 | Production bundle checks | 8 passed |
-| Total reported successful checks | **456** |
+| Total reported successful checks | **463** |
 
-The total combines 396 automated regression tests and 60 additional checks; it is not a count of 456 independent regression tests.
+The total combines 403 automated regression tests and 60 previously verified additional checks; it is not a count of 463 independent regression tests.
+
+<img src="docs/assets/section-divider.svg" width="100%" alt="Section divider">
 
 ## Features
 
 
-| Patient workspace | Receptionist workspace |
-|:---:|:---:|
-| [![Patient](docs/screenshots/patient.webp)](docs/screenshots/patient.webp) | [![Receptionist](docs/screenshots/receptionist.webp)](docs/screenshots/receptionist.webp) |
-| Appointment booking and live queue | Patient registration and check-in |
-
-| Doctor workspace | Administrator workspace |
-|:---:|:---:|
-| [![Doctor](docs/screenshots/doctor.webp)](docs/screenshots/doctor.webp) | [![Administrator](docs/screenshots/admin.webp)](docs/screenshots/admin.webp) |
-| Real-time consultation management | Sessions, capacity and audit logs |
-
+<table>
+<tr>
+<td width="50%" align="center">
+  <h3>Patient Portal</h3>
+  <a href="docs/screenshots/patient.webp">
+    <img src="docs/screenshots/patient.webp" width="100%" alt="Patient portal">
+  </a>
+  <p><strong>Book. Track. Consult.</strong></p>
+  Appointment booking, serial tracking and private notifications.
+</td>
+<td width="50%" align="center">
+  <h3>Receptionist Portal</h3>
+  <a href="docs/screenshots/receptionist.webp">
+    <img src="docs/screenshots/receptionist.webp" width="100%" alt="Receptionist portal">
+  </a>
+  <p><strong>Register. Check in. Coordinate.</strong></p>
+  Branch appointments and patient arrival management.
+</td>
+</tr>
+<tr>
+<td width="50%" align="center">
+  <h3>Doctor Portal</h3>
+  <a href="docs/screenshots/doctor.webp">
+    <img src="docs/screenshots/doctor.webp" width="100%" alt="Doctor portal">
+  </a>
+  <p><strong>Call. Consult. Complete.</strong></p>
+  Live consultation queue and patient workflow.
+</td>
+<td width="50%" align="center">
+  <h3>Administrator Portal</h3>
+  <a href="docs/screenshots/admin.webp">
+    <img src="docs/screenshots/admin.webp" width="100%" alt="Administrator portal">
+  </a>
+  <p><strong>Configure. Monitor. Audit.</strong></p>
+  Session capacity, schedules and administrative activity.
+</td>
+</tr>
+</table>
 
 | Portal | Core responsibilities |
 |---|---|
@@ -140,7 +215,133 @@ Select a screenshot to view it at full resolution.
 
 </details>
 
+<img src="docs/assets/section-divider.svg" width="100%" alt="Section divider">
+
 ## Technology Stack
+
+<table>
+<tr>
+
+<td align="center" width="25%">
+  <img src="docs/assets/icons/react.svg"
+       width="48" height="48" alt="React">
+  <br>
+  <strong>React</strong>
+</td>
+
+<td align="center" width="25%">
+  <img src="docs/assets/icons/vite.svg"
+       width="48" height="48" alt="Vite">
+  <br>
+  <strong>Vite</strong>
+</td>
+
+<td align="center" width="25%">
+  <img src="docs/assets/icons/tailwindcss.svg"
+       width="48" height="48" alt="Tailwind CSS">
+  <br>
+  <strong>Tailwind CSS</strong>
+</td>
+
+<td align="center" width="25%">
+  <img src="docs/assets/icons/nodedotjs.svg"
+       width="48" height="48" alt="Node.js">
+  <br>
+  <strong>Node.js</strong>
+</td>
+</tr>
+<tr>
+
+<td align="center" width="25%">
+  <img src="docs/assets/icons/express.svg"
+       width="48" height="48" alt="Express">
+  <br>
+  <strong>Express</strong>
+</td>
+
+<td align="center" width="25%">
+  <img src="docs/assets/icons/postgresql.svg"
+       width="48" height="48" alt="PostgreSQL">
+  <br>
+  <strong>PostgreSQL</strong>
+</td>
+
+<td align="center" width="25%">
+  <img src="docs/assets/icons/prisma.svg"
+       width="48" height="48" alt="Prisma">
+  <br>
+  <strong>Prisma</strong>
+</td>
+
+<td align="center" width="25%">
+  <img src="docs/assets/icons/socketdotio.svg"
+       width="48" height="48" alt="Socket.IO">
+  <br>
+  <strong>Socket.IO</strong>
+</td>
+</tr>
+<tr>
+
+<td align="center" width="25%">
+  <img src="docs/assets/icons/vitest.svg"
+       width="48" height="48" alt="Vitest">
+  <br>
+  <strong>Vitest</strong>
+</td>
+
+<td align="center" width="25%">
+  <img src="docs/assets/icons/githubactions.svg"
+       width="48" height="48" alt="GitHub Actions">
+  <br>
+  <strong>GitHub Actions</strong>
+</td>
+
+<td align="center" width="25%">
+  <img src="docs/assets/icons/vercel.svg"
+       width="48" height="48" alt="Vercel">
+  <br>
+  <strong>Vercel</strong>
+</td>
+
+<td align="center" width="25%">
+  <img src="docs/assets/icons/render.svg"
+       width="48" height="48" alt="Render">
+  <br>
+  <strong>Render</strong>
+</td>
+</tr>
+<tr>
+
+<td align="center" width="25%">
+  <img src="docs/assets/icons/git.svg"
+       width="48" height="48" alt="Git">
+  <br>
+  <strong>Git</strong>
+</td>
+
+<td align="center" width="25%">
+  <img src="docs/assets/icons/eslint.svg"
+       width="48" height="48" alt="ESLint">
+  <br>
+  <strong>ESLint</strong>
+</td>
+
+<td align="center" width="25%">
+  <img src="docs/assets/icons/neon.svg"
+       width="48" height="48" alt="Neon">
+  <br>
+  <strong>Neon</strong>
+</td>
+
+<td align="center" width="25%">
+  <img src="docs/assets/icons/zod.svg"
+       width="48" height="48" alt="Zod">
+  <br>
+  <strong>Zod</strong>
+</td>
+</tr>
+</table>
+
 
 | Layer | Technology |
 |---|---|
@@ -161,50 +362,60 @@ Select a screenshot to view it at full resolution.
 | CI/CD | GitHub Actions, Render, Vercel |
 | Cloud database | Neon PostgreSQL |
 
+<img src="docs/assets/section-divider.svg" width="100%" alt="Section divider">
+
 ## System Architecture
 
 Express and Socket.IO share one HTTP server on Render. The API checks permissions before a change, and Socket.IO delivers updates to authorized rooms after the transaction commits.
 
 ```mermaid
 flowchart TD
-    UI[React on Vercel] -->|HTTPS| API[Express API]
+    P[Patient] --> UI
+    R[Receptionist] --> UI
+    D[Doctor] --> UI
+    A[Administrator] --> UI
+
+    UI[React frontend - Vercel]
+    UI -->|HTTPS| API[Express REST API]
     UI <-->|Live events| WS[Socket.IO]
-    API --> S[Application services]
-    S --> ORM[Prisma]
+
+    API --> AUTH[Authentication and authorization]
+    AUTH --> S[Application services]
+    S --> ORM[Prisma ORM]
     ORM --> DB[(Neon PostgreSQL)]
+
     S -->|After commit| WS
 
-    classDef teal fill:#d9f8f2,stroke:#0d9488,color:#073d3d,stroke-width:2px;
-    classDef blue fill:#e0eeff,stroke:#4086cc,color:#153a70,stroke-width:2px;
-    classDef gold fill:#fef3c7,stroke:#b7791f,color:#653b07,stroke-width:2px;
+    classDef teal fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px;
+    classDef blue fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px;
+    classDef gold fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px;
     classDef red fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:2px;
 
-    class UI teal;
-    class API,WS,S blue;
+    class P,R,D,A,UI teal;
+    class API,AUTH,S,WS blue;
     class ORM,DB gold;
-
 ```
 
 ## Appointment Lifecycle
 
 ```mermaid
 flowchart TD
-    B[Booked] -->|Check in| I[Checked in]
-    B -->|Cancel| C[Cancelled]
-    B --> N[No-show]
-    I --> N
+    B([Booked]) -->|Check in| I[Checked in]
     I -->|Call next| A[In consultation]
-    A -->|Finish| F[Completed]
+    A -->|Finish| F([Completed])
 
-    classDef teal fill:#d9f8f2,stroke:#0d9488,color:#073d3d,stroke-width:2px;
-    classDef blue fill:#e0eeff,stroke:#4086cc,color:#153a70,stroke-width:2px;
-    classDef gold fill:#fef3c7,stroke:#b7791f,color:#653b07,stroke-width:2px;
+    B -->|Cancel| C([Cancelled])
+    B -->|Absent| N([No-show])
+    I -->|Absent| N
+
+    classDef teal fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px;
+    classDef blue fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px;
+    classDef gold fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px;
     classDef red fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:2px;
 
     class B,I,A teal;
     class F blue;
     class C,N red;
-
 ```
 
 The server validates appointment state transitions
@@ -217,17 +428,21 @@ When a doctor selects **Call Next**, the patient sees a new queue position only 
 
 ```mermaid
 sequenceDiagram
+    autonumber
     participant D as Doctor
-    participant S as API
-    participant DB as Database
+    participant A as REST API
+    participant DB as PostgreSQL
+    participant W as Socket.IO
     participant P as Patient
-    D->>S: Call next
-    S->>DB: Start consultation
-    DB-->>S: Committed
-    S-->>D: Queue changed
-    S-->>P: Queue changed
-    P->>S: Fetch position
-    S-->>P: Current position
+
+    D->>A: Call next
+    A->>DB: Validate and start consultation
+    DB-->>A: Transaction committed
+    A->>W: Publish queue change
+    W-->>D: Queue updated
+    W-->>P: Queue updated
+    P->>A: Fetch current queue
+    A-->>P: Updated position
 ```
 
 Socket.IO events contain minimal session update
@@ -248,22 +463,23 @@ consultation session or patient is created.
 
 ```mermaid
 flowchart TD
-    A[Begin transaction] --> B[Save change and audit entry]
-    B --> C{Notify patient?}
-    C -->|Yes| D[Save notification]
-    C -->|No| E[Commit]
-    D --> E
-    E --> F[Send applicable live updates]
+    A([Begin transaction])
+    A --> B[Save business change]
+    B --> C[Save audit record]
+    C --> D{Notify patient?}
+    D -->|Yes| E[Save private notification]
+    D -->|No| F[Commit transaction]
+    E --> F
+    F --> G([Publish live updates])
 
-    classDef teal fill:#d9f8f2,stroke:#0d9488,color:#073d3d,stroke-width:2px;
-    classDef blue fill:#e0eeff,stroke:#4086cc,color:#153a70,stroke-width:2px;
-    classDef gold fill:#fef3c7,stroke:#b7791f,color:#653b07,stroke-width:2px;
+    classDef teal fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px;
+    classDef blue fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px;
+    classDef gold fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px;
     classDef red fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:2px;
 
-    class A,B,D blue;
-    class C gold;
-    class E,F teal;
-
+    class A,B,C,E blue;
+    class D gold;
+    class F,G teal;
 ```
 
 If any write fails, the transaction rolls back and no live update goes out.
@@ -286,6 +502,8 @@ phone numbers, dates of birth and credentials.
 
 Private notification signals trigger authenticated
 retrieval of personal notification information.
+
+<img src="docs/assets/section-divider.svg" width="100%" alt="Section divider">
 
 ## Technical Highlights
 
@@ -332,6 +550,8 @@ retrieval of personal notification information.
 - Administrator-only audit log access.
 - Privacy-safe administrative audit records.
 
+<img src="docs/assets/section-divider.svg" width="100%" alt="Section divider">
+
 ## Cloud deployment and CI/CD
 
 | Component | Platform | Status / link |
@@ -345,23 +565,25 @@ retrieval of personal notification information.
 ```mermaid
 flowchart TD
     A[Feature branch] --> B[Pull request]
-    B --> C{CI passed?}
-    C -->|No| D[Revise changes]
-    C -->|Yes| E[Merge to main]
-    E --> F[Main branch CI]
-    F -->|Pass| G[Vercel frontend]
-    F -->|Pass| H[Render API]
+    B --> C{CI checks}
+    C -->|Fail| D[Fix and retry]
+    D --> B
+    C -->|Pass| E[Merge to main]
 
-    classDef teal fill:#d9f8f2,stroke:#0d9488,color:#073d3d,stroke-width:2px;
-    classDef blue fill:#e0eeff,stroke:#4086cc,color:#153a70,stroke-width:2px;
-    classDef gold fill:#fef3c7,stroke:#b7791f,color:#653b07,stroke-width:2px;
+    E --> F[Main branch CI]
+    E -.-> G[Vercel frontend]
+    E -.-> H[Render backend]
+    H --> I[(Neon PostgreSQL)]
+
+    classDef teal fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px;
+    classDef blue fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px;
+    classDef gold fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px;
     classDef red fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:2px;
 
     class A,B,E blue;
     class C,F gold;
     class D red;
-    class G,H teal;
-
+    class G,H,I teal;
 ```
 
 The deployment paths below main show the intended automation. [Main branch CI passed](https://github.com/kupiMZS/mediflow/actions/runs/52489264177). Automatic deployment still needs end-to-end verification.
@@ -397,9 +619,13 @@ mediflow/
 ├── sqa/
 ├── ERD.md
 ├── docs/
+│   ├── assets/
+│   ├── screenshots/
 │   └── PHASE-2.md
 └── README.md
 ```
+
+<img src="docs/assets/section-divider.svg" width="100%" alt="Section divider">
 
 ## Local Development
 
@@ -547,6 +773,8 @@ npm run lint
 npm run build
 ```
 
+<img src="docs/assets/section-divider.svg" width="100%" alt="Section divider">
+
 ## Software Quality Assurance
 
 ### Automated regression baseline
@@ -630,6 +858,8 @@ to verify frontend behavior.
 Cross-browser compatibility and internet-scale
 load testing have not been established.
 
+<img src="docs/assets/section-divider.svg" width="100%" alt="Section divider">
+
 ## Documentation
 
 ### Database and Architecture
@@ -672,7 +902,16 @@ load testing have not been established.
 
 Production database initialization uses a separate guarded, transactional seed script and randomly generated demo passwords. Production builds exclude the development quick-login interface and its hardcoded demo passwords. Environment files and raw CI evidence are excluded from the repository. The latest dependency audits reported zero known vulnerabilities; this does not establish the absence of all security flaws.
 
+<img src="docs/assets/section-divider.svg" width="100%" alt="Section divider">
+
 ## Development roadmap
+
+
+<p align="center">
+  <img src="docs/assets/development-roadmap.svg"
+       width="100%" alt="Six-phase MediFlow development roadmap">
+</p>
+
 
 - [x] Phase 1 — Foundation and authentication
 - [x] Phase 2 — Concurrency-safe appointment booking

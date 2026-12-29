@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="220"
+     viewBox="0 0 1200 220">
+
+<rect width="1200" height="220"
+      rx="20" fill="#0b1728"/>
+
+    <rect x="20" y="20" width="275" height="180"
+          rx="15" fill="#122539"
+          stroke="#23515a"/>
+
+    <circle cx="58" cy="60" r="22"
+            fill="#115e59"/>
+
+    <text x="58" y="66"
+          text-anchor="middle"
+          font-family="Arial"
+          font-size="17" font-weight="bold"
+          fill="#99f6e4">01</text>
+
+    <text x="40" y="117"
+          font-family="Arial"
+          font-size="25" font-weight="bold"
+          fill="#f8fafc">Transactional</text>
+
+    <text x="40" y="150"
+          font-family="Arial"
+          font-size="15"
+          fill="#a8c4d5">Concurrency-safe booking</text>
+
+    <rect x="315" y="20" width="275" height="180"
+          rx="15" fill="#122539"
+          stroke="#23515a"/>
+
+    <circle cx="353" cy="60" r="22"
+            fill="#115e59"/>
+
+    <text x="353" y="66"
+          text-anchor="middle"
+          font-family="Arial"
+          font-size="17" font-weight="bold"
+          fill="#99f6e4">02</text>
+
+    <text x="335" y="117"
+          font-family="Arial"
+          font-size="25" font-weight="bold"
+          fill="#f8fafc">Real-time</text>
+
+    <text x="335" y="150"
+          font-family="Arial"
+          font-size="15"
+          fill="#a8c4d5">Live consultation queues</text>
+
+    <rect x="610" y="20" width="275" height="180"
+          rx="15" fill="#122539"
+          stroke="#23515a"/>
+
+    <circle cx="648" cy="60" r="22"
+            fill="#115e59"/>
+
+    <text x="648" y="66"
+          text-anchor="middle"
+          font-family="Arial"
+          font-size="17" font-weight="bold"
+          fill="#99f6e4">03</text>
+
+    <text x="630" y="117"
+          font-family="Arial"
+          font-size="25" font-weight="bold"
+          fill="#f8fafc">Role-based</text>
+
+    <text x="630" y="150"
+          font-family="Arial"
+          font-size="15"
+          fill="#a8c4d5">Four dedicated workspaces</text>
+
+    <rect x="905" y="20" width="275" height="180"
+          rx="15" fill="#122539"
+          stroke="#23515a"/>
+
+    <circle cx="943" cy="60" r="22"
+            fill="#115e59"/>
+
+    <text x="943" y="66"
+          text-anchor="middle"
+          font-family="Arial"
+          font-size="17" font-weight="bold"
+          fill="#99f6e4">04</text>
+
+    <text x="925" y="117"
+          font-family="Arial"
+          font-size="25" font-weight="bold"
+          fill="#f8fafc">Auditable</text>
+
+    <text x="925" y="150"
+          font-family="Arial"
+          font-size="15"
+          fill="#a8c4d5">Persistent activity records</text>
+
+</svg>

@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="220"
+     viewBox="0 0 1200 220">
+
+<rect width="1200" height="220"
+      rx="20" fill="#0b1728"/>
+
+<text x="35" y="35"
+      font-family="Arial"
+      font-size="15" font-weight="bold"
+      fill="#5eead4">DEVELOPMENT JOURNEY</text>
+
+<line x1="100" y1="88" x2="1100" y2="88"
+      stroke="#334155" stroke-width="5"/>
+
+<line x1="100" y1="88" x2="700" y2="88"
+      stroke="#2dd4bf" stroke-width="5"/>
+
+    <circle cx="100" cy="88" r="25"
+            fill="#0d9488"
+            stroke="#99f6e4" stroke-width="2"/>
+
+    <text x="100" y="95"
+          text-anchor="middle"
+          font-family="Arial"
+          font-size="18" font-weight="bold"
+          fill="#ffffff">01</text>
+
+    <text x="100" y="145"
+          text-anchor="middle"
+          font-family="Arial"
+          font-size="20" font-weight="bold"
+          fill="#f8fafc">Foundation</text>
+
+    <text x="100" y="173"
+          text-anchor="middle"
+          font-family="Arial"
+          font-size="14"
+          fill="#a8c4d5">Complete</text>
+
+    <circle cx="300" cy="88" r="25"
+            fill="#0d9488"
+            stroke="#99f6e4" stroke-width="2"/>
+
+    <text x="300" y="95"
+          text-anchor="middle"
+          font-family="Arial"
+          font-size="18" font-weight="bold"
+          fill="#ffffff">02</text>
+
+    <text x="300" y="145"
+          text-anchor="middle"
+          font-family="Arial"
+          font-size="20" font-weight="bold"
+          fill="#f8fafc">Booking</text>
+
+    <text x="300" y="173"
+          text-anchor="middle"
+          font-family="Arial"
+          font-size="14"
+          fill="#a8c4d5">Complete</text>
+
+    <circle cx="500" cy="88" r="25"
+            fill="#0d9488"
+            stroke="#99f6e4" stroke-width="2"/>
+
+    <text x="500" y="95"
+          text-anchor="middle"
+          font-family="Arial"
+          font-size="18" font-weight="bold"
+          fill="#ffffff">03</text>
+
+    <text x="500" y="145"
+          text-anchor="middle"
+          font-family="Arial"
+          font-size="20" font-weight="bold"
+          fill="#f8fafc">Live queues</text>
+
+    <text x="500" y="173"
+          text-anchor="middle"
+          font-family="Arial"
+          font-size="14"
+          fill="#a8c4d5">Complete</text>
+
+    <circle cx="700" cy="88" r="25"
+            fill="#0d9488"
+            stroke="#99f6e4" stroke-width="2"/>
+
+    <text x="700" y="95"
+          text-anchor="middle"
+          font-family="Arial"
+          font-size="18" font-weight="bold"
+          fill="#ffffff">04</text>
+
+    <text x="700" y="145"
+          text-anchor="middle"
+          font-family="Arial"
+          font-size="20" font-weight="bold"
+          fill="#f8fafc">Activity</text>
+
+    <text x="700" y="173"
+          text-anchor="middle"
+          font-family="Arial"
+          font-size="14"
+          fill="#a8c4d5">Complete</text>
+
+    <circle cx="900" cy="88" r="25"
+            fill="#475569"
+            stroke="#99f6e4" stroke-width="2"/>
+
+    <text x="900" y="95"
+          text-anchor="middle"
+          font-family="Arial"
+          font-size="18" font-weight="bold"
+          fill="#ffffff">05</text>
+
+    <text x="900" y="145"
+          text-anchor="middle"
+          font-family="Arial"
+          font-size="20" font-weight="bold"
+          fill="#f8fafc">DevOps</text>
+
+    <text x="900" y="173"
+          text-anchor="middle"
+          font-family="Arial"
+          font-size="14"
+          fill="#a8c4d5">Live deployment</text>
+
+    <circle cx="1100" cy="88" r="25"
+            fill="#475569"
+            stroke="#99f6e4" stroke-width="2"/>
+
+    <text x="1100" y="95"
+          text-anchor="middle"
+          font-family="Arial"
+          font-size="18" font-weight="bold"
+          fill="#ffffff">06</text>
+
+    <text x="1100" y="145"
+          text-anchor="middle"
+          font-family="Arial"
+          font-size="20" font-weight="bold"
+          fill="#f8fafc">Final review</text>
+
+    <text x="1100" y="173"
+          text-anchor="middle"
+          font-family="Arial"
+          font-size="14"
+          fill="#a8c4d5">In progress</text>
+
+</svg>
