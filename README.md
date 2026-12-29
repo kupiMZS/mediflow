@@ -1,38 +1,79 @@
+<div align="center">
+
 # MediFlow
 
-### Healthcare without the wait.
+[![MediFlow](docs/assets/mediflow-hero.gif)](https://mediflow-sandy-eta.vercel.app)
 
-![Version](https://img.shields.io/badge/version-0.4.0-blue)
-![Node.js](https://img.shields.io/badge/Node.js-22-339933)
-![React](https://img.shields.io/badge/React-19-61DAFB)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1)
-![Tests](https://img.shields.io/badge/Automated%20Tests-396%20Passed-brightgreen)
-![Status](https://img.shields.io/badge/Status-In%20Development-orange)
+**Multi-branch appointment booking & real-time patient queue management**
 
-MediFlow is a multi-branch healthcare appointment
-and real-time patient queue management system with
-persistent notifications and administrator audit logging.
+[![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![React](https://img.shields.io/badge/React-19-087EA4?logo=react&logoColor=white)](https://react.dev/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![CI](https://github.com/kupiMZS/mediflow/actions/workflows/ci.yml/badge.svg)](https://github.com/kupiMZS/mediflow/actions/workflows/ci.yml)
+![Tests](https://img.shields.io/badge/Automated_tests-396_passed-198754)
+![Audit](https://img.shields.io/badge/npm_audit-0_reported_vulnerabilities-198754)
 
-It is designed to reduce unnecessary waiting,
-prevent appointment overbooking, improve patient
-visibility and streamline healthcare operations.
 
-> Academic software engineering project.
-> All demonstration patient data is fictional.
+[![Live Demo](https://img.shields.io/badge/LIVE%20DEMO-Open%20MediFlow-008f88?style=for-the-badge&logo=vercel&logoColor=white)](https://mediflow-sandy-eta.vercel.app)
+[![API Health](https://img.shields.io/badge/API-Health%20Check-0F172A?style=for-the-badge&logo=render&logoColor=white)](https://mediflow-6aqj.onrender.com/api/health)
 
-## Project Objectives
+[**Open live demo**](https://mediflow-sandy-eta.vercel.app) · [Screenshots](#features) · [Architecture](#system-architecture) · [Getting started](#local-development) · [Testing](#software-quality-assurance) · [Deployment](#cloud-deployment-and-cicd)
 
-- Simplify healthcare appointment booking.
-- Prevent appointment overbooking.
-- Provide real-time queue visibility.
-- Reduce unnecessary patient waiting.
-- Support multiple healthcare branches.
-- Enforce secure role-based authorization.
-- Improve operational accountability.
+</div>
 
-## Implemented Features
+[![MediFlow sign-in page with email and password fields](docs/screenshots/login.webp)](https://mediflow-sandy-eta.vercel.app)
+
+**Demo access** · Sign in with an assigned demo account. Public registration is disabled. Use fictional data only.
+
+## Overview
+
+MediFlow is a full-stack academic software engineering project that connects patients, receptionists, doctors and administrators through a unified appointment and queue management platform.
+
+Traditional appointment workflows can leave patients uncertain about waiting times and staff struggling with overlapping schedules, duplicate bookings and manual queue coordination. MediFlow addresses these problems through transactional booking, real-time queue visibility, role-based workflows and persistent activity records.
+
+> **Academic demonstration only.** All demonstration patient data is fictional. The application is not approved for real clinical use.
+
+![Quality dashboard](docs/assets/mediflow-quality.png)
+
+| Quality indicator | Verified result |
+|---|---:|
+| Backend automated tests | 285 passed |
+| Playwright browser tests | 111 passed |
+| Cloud authentication, authorization and WebSocket checks | 52 passed |
+| Production bundle checks | 8 passed |
+| Total reported successful checks | **456** |
+
+The total combines 396 automated regression tests and 60 additional checks; it is not a count of 456 independent regression tests.
+
+## Features
+
+
+| Patient workspace | Receptionist workspace |
+|:---:|:---:|
+| [![Patient](docs/screenshots/patient.webp)](docs/screenshots/patient.webp) | [![Receptionist](docs/screenshots/receptionist.webp)](docs/screenshots/receptionist.webp) |
+| Appointment booking and live queue | Patient registration and check-in |
+
+| Doctor workspace | Administrator workspace |
+|:---:|:---:|
+| [![Doctor](docs/screenshots/doctor.webp)](docs/screenshots/doctor.webp) | [![Administrator](docs/screenshots/admin.webp)](docs/screenshots/admin.webp) |
+| Real-time consultation management | Sessions, capacity and audit logs |
+
+
+| Portal | Core responsibilities |
+|---|---|
+| Patient | Book appointments, track serial and estimated wait, receive private notifications |
+| Receptionist | Register patients, manage branch appointments, check in arrivals |
+| Doctor | Monitor queue, call next patient, complete consultations |
+| Administrator | Configure sessions and capacity, monitor occupancy, inspect audit history |
+
+Select a screenshot to view it at full resolution.
+
+[Patient](#patient-portal) · [Receptionist](#receptionist-portal) · [Doctor](#doctor-portal) · [Administrator](#administrator-portal)
 
 ### Patient Portal
+
+<details>
+<summary>View patient features</summary>
 
 - Browse available consultation sessions.
 - Filter consultations by branch and doctor.
@@ -48,7 +89,12 @@ visibility and streamline healthcare operations.
 - Mark individual or all notifications as read.
 - Automatically recover missed notifications.
 
+</details>
+
 ### Receptionist Portal
+
+<details>
+<summary>View receptionist features</summary>
 
 - Register walk-in patients.
 - Search existing patient records.
@@ -58,7 +104,12 @@ visibility and streamline healthcare operations.
 - Mark eligible patients as no-show.
 - Monitor live consultation progress.
 
+</details>
+
 ### Doctor Portal
+
+<details>
+<summary>View doctor features</summary>
 
 - View assigned consultation sessions.
 - Monitor checked-in patients.
@@ -67,7 +118,12 @@ visibility and streamline healthcare operations.
 - Mark eligible patients as no-show.
 - Receive real-time queue updates.
 
+</details>
+
 ### Administrator Portal
+
+<details>
+<summary>View admin features</summary>
 
 - Create consultation sessions.
 - Select doctors and branches.
@@ -81,6 +137,8 @@ visibility and streamline healthcare operations.
 - View audit statistics and activity details.
 - Filter audit records by Bangladesh calendar dates.
 - Browse paginated audit history.
+
+</details>
 
 ## Technology Stack
 
@@ -100,58 +158,53 @@ visibility and streamline healthcare operations.
 | Browser testing | Playwright |
 | Code quality | ESLint |
 | Version control | Git, GitHub |
+| CI/CD | GitHub Actions, Render, Vercel |
+| Cloud database | Neon PostgreSQL |
 
 ## System Architecture
 
+Express and Socket.IO share one HTTP server on Render. The API checks permissions before a change, and Socket.IO delivers updates to authorized rooms after the transaction commits.
+
 ```mermaid
 flowchart TD
-    P[Patient Portal]
-    R[Receptionist Portal]
-    D[Doctor Portal]
-    A[Administrator Portal]
+    UI[React on Vercel] -->|HTTPS| API[Express API]
+    UI <-->|Live events| WS[Socket.IO]
+    API --> S[Application services]
+    S --> ORM[Prisma]
+    ORM --> DB[(Neon PostgreSQL)]
+    S -->|After commit| WS
 
-    P --> UI[React Frontend]
-    R --> UI
-    D --> UI
-    A --> UI
+    classDef teal fill:#d9f8f2,stroke:#0d9488,color:#073d3d,stroke-width:2px;
+    classDef blue fill:#e0eeff,stroke:#4086cc,color:#153a70,stroke-width:2px;
+    classDef gold fill:#fef3c7,stroke:#b7791f,color:#653b07,stroke-width:2px;
+    classDef red fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:2px;
 
-    UI --> API[Express REST API]
-    UI <-->|Socket.IO| WS[Real-Time Server]
+    class UI teal;
+    class API,WS,S blue;
+    class ORM,DB gold;
 
-    API --> AUTH[Authentication and Authorization]
-    AUTH --> VALIDATION[Input Validation]
-    VALIDATION --> SERVICE[Application Services]
-
-    SERVICE --> ORM[Prisma ORM]
-    SERVICE --> ACTIVITY[Transactional Activity Service]
-    ACTIVITY --> ORM
-    ORM --> DB[(PostgreSQL)]
-
-    SERVICE -->|Committed queue changes| WS
-    WS --> ACCESS[Authorized Session Rooms]
-    ACCESS -->|Queue update signals| UI
-    WS --> PRIVATE[Private User Rooms]
-    PRIVATE -->|Notification update signals| UI
 ```
 
 ## Appointment Lifecycle
 
 ```mermaid
-stateDiagram-v2
-    [*] --> BOOKED
+flowchart TD
+    B[Booked] -->|Check in| I[Checked in]
+    B -->|Cancel| C[Cancelled]
+    B --> N[No-show]
+    I --> N
+    I -->|Call next| A[In consultation]
+    A -->|Finish| F[Completed]
 
-    BOOKED --> CHECKED_IN: Receptionist check-in
-    BOOKED --> CANCELLED: Authorized cancellation
-    BOOKED --> NO_SHOW: Receptionist
+    classDef teal fill:#d9f8f2,stroke:#0d9488,color:#073d3d,stroke-width:2px;
+    classDef blue fill:#e0eeff,stroke:#4086cc,color:#153a70,stroke-width:2px;
+    classDef gold fill:#fef3c7,stroke:#b7791f,color:#653b07,stroke-width:2px;
+    classDef red fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:2px;
 
-    CHECKED_IN --> IN_CONSULTATION: Doctor Call Next
-    CHECKED_IN --> NO_SHOW: Doctor or Receptionist
+    class B,I,A teal;
+    class F blue;
+    class C,N red;
 
-    IN_CONSULTATION --> COMPLETED: Doctor completes
-
-    COMPLETED --> [*]
-    CANCELLED --> [*]
-    NO_SHOW --> [*]
 ```
 
 The server validates appointment state transitions
@@ -160,36 +213,21 @@ committing changes to the database.
 
 ## Real-Time Queue Workflow
 
+When a doctor selects **Call Next**, the patient sees a new queue position only after the database confirms the change.
+
 ```mermaid
 sequenceDiagram
-    participant P as Patient
-    participant R as Receptionist
     participant D as Doctor
-    participant S as MediFlow Server
-    participant DB as PostgreSQL
-
-    P->>S: Book appointment
-    S->>DB: Transactional booking
-    DB-->>S: Booking committed
-    S-->>P: Appointment serial
-
-    R->>S: Check in patient
-    S->>DB: Update appointment
-    DB-->>S: Commit successful
-    S-->>P: Queue updated
-    S-->>D: Queue updated
-
-    D->>S: Call Next
+    participant S as API
+    participant DB as Database
+    participant P as Patient
+    D->>S: Call next
     S->>DB: Start consultation
-    DB-->>S: Commit successful
-    S-->>P: Queue updated
-    S-->>R: Queue updated
-
-    D->>S: Complete consultation
-    S->>DB: Complete appointment
-    DB-->>S: Commit successful
-    S-->>P: Queue updated
-    S-->>R: Queue updated
+    DB-->>S: Committed
+    S-->>D: Queue changed
+    S-->>P: Queue changed
+    P->>S: Fetch position
+    S-->>P: Current position
 ```
 
 Socket.IO events contain minimal session update
@@ -210,15 +248,25 @@ consultation session or patient is created.
 
 ```mermaid
 flowchart TD
-    A[Authorized Operation] --> B[Database Transaction]
-    B --> C[Create or Update Business Record]
-    C --> D[Create Audit Record]
-    D --> E[Create Notification if Applicable]
-    E --> F{Transaction Successful}
-    F -->|Yes| G[Commit]
-    F -->|No| H[Rollback]
-    G --> I[Real-Time Update if Applicable]
+    A[Begin transaction] --> B[Save change and audit entry]
+    B --> C{Notify patient?}
+    C -->|Yes| D[Save notification]
+    C -->|No| E[Commit]
+    D --> E
+    E --> F[Send applicable live updates]
+
+    classDef teal fill:#d9f8f2,stroke:#0d9488,color:#073d3d,stroke-width:2px;
+    classDef blue fill:#e0eeff,stroke:#4086cc,color:#153a70,stroke-width:2px;
+    classDef gold fill:#fef3c7,stroke:#b7791f,color:#653b07,stroke-width:2px;
+    classDef red fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:2px;
+
+    class A,B,D blue;
+    class C gold;
+    class E,F teal;
+
 ```
+
+If any write fails, the transaction rolls back and no live update goes out.
 
 ### Supported Audit Events
 
@@ -284,10 +332,49 @@ retrieval of personal notification information.
 - Administrator-only audit log access.
 - Privacy-safe administrative audit records.
 
+## Cloud deployment and CI/CD
+
+| Component | Platform | Status / link |
+|---|---|---|
+| Frontend | Vercel | [Live website](https://mediflow-sandy-eta.vercel.app) |
+| REST API and Socket.IO | Render | [API](https://mediflow-6aqj.onrender.com) |
+| Database | Neon PostgreSQL | Migrated and initialized with fictional data |
+| Continuous integration | GitHub Actions | [Workflow runs](https://github.com/kupiMZS/mediflow/actions) |
+| Health endpoint | Render | [API health](https://mediflow-6aqj.onrender.com/api/health) |
+
+```mermaid
+flowchart TD
+    A[Feature branch] --> B[Pull request]
+    B --> C{CI passed?}
+    C -->|No| D[Revise changes]
+    C -->|Yes| E[Merge to main]
+    E --> F[Main branch CI]
+    F -->|Pass| G[Vercel frontend]
+    F -->|Pass| H[Render API]
+
+    classDef teal fill:#d9f8f2,stroke:#0d9488,color:#073d3d,stroke-width:2px;
+    classDef blue fill:#e0eeff,stroke:#4086cc,color:#153a70,stroke-width:2px;
+    classDef gold fill:#fef3c7,stroke:#b7791f,color:#653b07,stroke-width:2px;
+    classDef red fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:2px;
+
+    class A,B,E blue;
+    class C,F gold;
+    class D red;
+    class G,H teal;
+
+```
+
+The deployment paths below main show the intended automation. [Main branch CI passed](https://github.com/kupiMZS/mediflow/actions/runs/52489264177). Automatic deployment still needs end-to-end verification.
+
+The CI workflow installs locked dependencies, audits packages, generates Prisma Client, validates the schema, migrates and seeds isolated PostgreSQL databases, runs backend tests, verifies graceful shutdown, lints and builds the frontend, and executes Chromium browser tests. Playwright reports and production build artifacts are retained by GitHub Actions.
+
+[Verified feature-branch CI run](https://github.com/kupiMZS/mediflow/actions/runs/52487185157) · [Pull request #1](https://github.com/kupiMZS/mediflow/pull/1)
+
 ## Project Structure
 
 ```text
 mediflow/
+├── .github/workflows/ci.yml
 ├── backend/
 │   ├── prisma/
 │   ├── scripts/
@@ -309,7 +396,8 @@ mediflow/
 │   └── package.json
 ├── sqa/
 ├── ERD.md
-├── PHASE-2.md
+├── docs/
+│   └── PHASE-2.md
 └── README.md
 ```
 
@@ -336,13 +424,19 @@ cd backend
 npm ci
 ```
 
-Configure the backend environment before
-initializing the database.
+Copy the environment template and configure local PostgreSQL credentials before initializing the database.
+
+```bash
+cp .env.example .env
+```
+
+Create separate local PostgreSQL databases named `mediflow`, `mediflow_test` and `mediflow_shadow`. Set the URLs in `.env` to your own local PostgreSQL role and password. Generate a private JWT secret with `openssl rand -hex 64`.
 
 The required configuration includes:
 
 - DATABASE_URL
-- TEST_DATABASE_URL
+- TEST_DATABASE_URL (local database named `mediflow_test`)
+- SHADOW_DATABASE_URL (local shadow database for migrations)
 - JWT_SECRET
 - PORT
 - FRONTEND_URL
@@ -370,6 +464,7 @@ Open a separate terminal from the repository root.
 ```bash
 cd frontend
 npm ci
+cp .env.example .env
 npm run dev
 ```
 
@@ -381,6 +476,10 @@ npm run dev
 | REST API | http://localhost:5000/api |
 | Backend health | http://localhost:5000/api/health |
 | Socket.IO server | http://localhost:5000 |
+
+The frontend environment uses `VITE_API_URL=http://localhost:5000/api` and optionally `VITE_SOCKET_URL=http://localhost:5000`. Keep `NODE_ENV=development` and `TRUST_PROXY_HOPS=0` for local development. Never point development seeding or automated tests at Neon.
+
+For a local demonstration, use the development-only quick-login options on the login screen. Production demo passwords are generated separately and must not be published.
 
 ## Automated Testing
 
@@ -450,9 +549,9 @@ npm run build
 
 ## Software Quality Assurance
 
-### Latest Verified Results
+### Automated regression baseline
 
-Verification date: 29 December 2026.
+Verification date: 29 December 2026. The detailed timings below are from the Phase 4 baseline; subsequent Phase 5 CI runs also passed.
 
 | Test Category | Passed | Failed |
 |---|---:|---:|
@@ -484,7 +583,7 @@ Observed automated test pass rate: 100%.
 Repeated reliability runs and the graceful shutdown
 script are counted separately from unique automated tests.
 
-### Additional Verification
+### Additional local and integration verification
 
 | Verification | Result |
 |---|---|
@@ -536,7 +635,7 @@ load testing have not been established.
 ### Database and Architecture
 
 - [Database ERD](ERD.md)
-- [Appointment Booking Architecture](PHASE-2.md)
+- [Appointment Booking Architecture](docs/PHASE-2.md)
 
 ### Software Quality Assurance
 
@@ -557,37 +656,50 @@ load testing have not been established.
 - [Final Browser Test Evidence](sqa/phase-4-final-frontend-results.txt)
 - [Final Audit Browser Evidence](sqa/phase-4-final-audit-browser-results.txt)
 - [Dependency Security Review](sqa/dependency-security-review.md)
+- [Phase 5 Security Remediation](sqa/phase-5-security-remediation.md)
+- [Cloud Database Verification](sqa/phase-5-cloud-database-verification.md)
+- [Cloud Backend and Frontend Readiness](sqa/phase-5-cloud-backend-verification.md)
 
-## Development Roadmap
+## Cloud verification and security
 
-- [x] Phase 1: Foundation and authentication
-- [x] Phase 2: Concurrency-safe appointment booking
-- [x] Phase 3: Real-time queue management
-- [x] Phase 4: Notifications and audit logging
-- [ ] Phase 5: DevOps and cloud deployment
-- [ ] Phase 6: Final SQA, UI polishing and submission
+| Cloud check | Passed |
+|---|---:|
+| Authentication across six demo accounts | 6 |
+| Authorization, identity and audit access | 31 |
+| WebSocket authentication, transport and origin checks | 15 |
+| Production frontend bundle checks | 8 |
+| **Total** | **60** |
 
-## Known Limitations
+Production database initialization uses a separate guarded, transactional seed script and randomly generated demo passwords. Production builds exclude the development quick-login interface and its hardcoded demo passwords. Environment files and raw CI evidence are excluded from the repository. The latest dependency audits reported zero known vulnerabilities; this does not establish the absence of all security flaws.
+
+## Development roadmap
+
+- [x] Phase 1 — Foundation and authentication
+- [x] Phase 2 — Concurrency-safe appointment booking
+- [x] Phase 3 — Real-time queue management
+- [x] Phase 4 — Notifications and audit logging
+- [ ] Phase 5 — DevOps and cloud deployment (CI, Neon and Render verified; Vercel live, final integration checks pending)
+- [ ] Phase 6 — Final SQA, UI polishing and submission
+
+## Known limitations
 
 - Waiting times are estimates, not guarantees.
-- Cloud deployment and CI/CD are pending.
-- Browser testing currently focuses on Chromium.
-- Dependency audit findings remain under review.
+- The Vercel login preflight passed. Reverse proxy trust and login rate limits still need verification.
+- Full cloud browser lifecycle and continuous deployment verification remain outstanding.
+- Browser testing currently focuses on Chromium; internet-scale load testing and cross-browser compatibility have not been established.
+- Free cloud services may experience cold starts and resource limitations.
+- No clinical compliance certification is claimed.
 
-See the [Dependency Security Review](sqa/dependency-security-review.md)
-for documented vulnerabilities and remediation status.
+## Privacy and data protection
 
-## Privacy and Data Protection
-
-Environment files, database credentials and
-JWT secrets must not be committed to Git.
-
-Demo accounts and fictional patient records
-are provided for development and testing only.
-
-MediFlow is an academic software engineering
-project and is not approved for real clinical use.
+Never commit database credentials, JWT signing secrets or production demonstration passwords. Use fictional data only. MediFlow is an academic project and is not approved for real clinical use.
 
 ---
 
-**MediFlow - Healthcare without the wait.**
+<div align="center">
+
+**MediFlow — Healthcare without the wait.**
+
+Built to demonstrate full-stack software engineering, transactional consistency, real-time communication and automated quality assurance.
+
+</div>
