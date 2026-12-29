@@ -17,6 +17,8 @@ import {
 import {
   checkInAppointment,
   callNextPatient,
+  completeConsultation,
+  markNoShow,
 } from './queue.service.js'
 
 const router = Router()
@@ -67,6 +69,55 @@ router.post(
 
     res.json({
       message: 'Next patient called successfully',
+      appointment,
+    })
+  }
+)
+
+
+router.patch(
+  '/appointments/:id/complete',
+
+  authorize('DOCTOR'),
+
+  validate(
+    appointmentIdSchema,
+    'params'
+  ),
+
+  async (req, res) => {
+    const appointment =
+      await completeConsultation(
+        req.validated.id,
+        req.user
+      )
+
+    res.json({
+      message: 'Consultation completed successfully',
+      appointment,
+    })
+  }
+)
+
+router.patch(
+  '/appointments/:id/no-show',
+
+  authorize('DOCTOR', 'RECEPTIONIST'),
+
+  validate(
+    appointmentIdSchema,
+    'params'
+  ),
+
+  async (req, res) => {
+    const appointment =
+      await markNoShow(
+        req.validated.id,
+        req.user
+      )
+
+    res.json({
+      message: 'Patient marked as no-show',
       appointment,
     })
   }

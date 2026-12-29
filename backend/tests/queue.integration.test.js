@@ -951,3 +951,622 @@ describe('Doctor Call Next integration', () => {
     )
   })
 })
+
+function complete(role, appointmentId) {
+  return request(app)
+    .patch(
+      `/api/queue/appointments/${appointmentId}/complete`
+    )
+    .set(
+      'Authorization',
+      `Bearer ${tokens[role]}`
+    )
+}
+
+function noShow(role, appointmentId) {
+  return request(app)
+    .patch(
+      `/api/queue/appointments/${appointmentId}/no-show`
+    )
+    .set(
+      'Authorization',
+      `Bearer ${tokens[role]}`
+    )
+}
+
+async function storedAppointment(id) {
+  return prisma.appointment.findUnique({
+    where: {
+      id,
+    },
+  })
+}
+
+describe('Consultation completion integration', () => {
+  it('QUE-27: Completes an active consultation', async () => {
+    const appointment = await fixture({
+      status: 'CHECKED_IN',
+    })
+
+    const called = await callNext(
+      'doctor',
+      appointment.sessionId
+    )
+
+    expect(called.status).toBe(200)
+
+    const response = await complete(
+      'doctor',
+      appointment.id
+    )
+
+    expect(response.status).toBe(200)
+
+    expect(
+      response.body.appointment.status
+    ).toBe('COMPLETED')
+
+    const stored = await storedAppointment(
+      appointment.id
+    )
+
+    expect(stored.status).toBe('COMPLETED')
+    expect(stored.completedAt).not.toBeNull()
+    expect(stored.calledAt).not.toBeNull()
+    expect(stored.checkedInAt).not.toBeNull()
+  })
+
+  it('QUE-28: Repeated completion preserves the timestamp', async () => {
+    const appointment = await fixture({
+      status: 'IN_CONSULTATION',
+    })
+
+    const first = await complete(
+      'doctor',
+      appointment.id
+    )
+
+    const second = await complete(
+      'doctor',
+      appointment.id
+    )
+
+    expect(first.status).toBe(200)
+    expect(second.status).toBe(200)
+
+    expect(
+      second.body.appointment.completedAt
+    ).toBe(
+      first.body.appointment.completedAt
+    )
+  })
+
+  it.each([
+    'patient',
+    'reception',
+    'admin',
+  ])(
+    'QUE-29: Rejects completion by %s',
+    async (role) => {
+      const appointment = await fixture({
+        status: 'IN_CONSULTATION',
+      })
+
+      const response = await complete(
+        role,
+        appointment.id
+      )
+
+      expect(response.status).toBe(403)
+
+      const stored = await storedAppointment(
+        appointment.id
+      )
+
+      expect(stored.status).toBe(
+        'IN_CONSULTATION'
+      )
+
+      expect(stored.completedAt).toBeNull()
+    }
+  )
+
+  it.each([
+    'BOOKED',
+    'CHECKED_IN',
+    'CANCELLED',
+    'NO_SHOW',
+  ])(
+    'QUE-30: Rejects completion from %s',
+    async (status) => {
+      const appointment = await fixture({
+        status,
+      })
+
+      const response = await complete(
+        'doctor',
+        appointment.id
+      )
+
+      expect(response.status).toBe(409)
+
+      expect(response.body.code).toBe(
+        'INVALID_STATUS_TRANSITION'
+      )
+    }
+  )
+
+  it('QUE-31: Rejects completion by another doctor', async () => {
+    const appointment = await fixture({
+      status: 'IN_CONSULTATION',
+      crossBranch: true,
+    })
+
+    const response = await complete(
+      'doctor',
+      appointment.id
+    )
+
+    expect(response.status).toBe(403)
+
+    expect(response.body.code).toBe(
+      'QUEUE_ACCESS_DENIED'
+    )
+  })
+
+  it('QUE-32: Allows completion after scheduled session end', async () => {
+    const appointment = await fixture({
+      status: 'IN_CONSULTATION',
+      expired: true,
+    })
+
+    const response = await complete(
+      'doctor',
+      appointment.id
+    )
+
+    expect(response.status).toBe(200)
+
+    expect(
+      response.body.appointment.status
+    ).toBe('COMPLETED')
+  })
+
+  it('QUE-33: Concurrent completion remains idempotent', async () => {
+    const appointment = await fixture({
+      status: 'IN_CONSULTATION',
+    })
+
+    const responses = await Promise.all([
+      complete('doctor', appointment.id),
+      complete('doctor', appointment.id),
+    ])
+
+    expect(
+      responses.map(item => item.status)
+    ).toEqual([200, 200])
+
+    expect(
+      responses[0].body.appointment.completedAt
+    ).toBe(
+      responses[1].body.appointment.completedAt
+    )
+  })
+
+  it('QUE-34: Completion allows the next patient to be called', async () => {
+    const first = await fixture({
+      status: 'CHECKED_IN',
+    })
+
+    const second = await addQueuePatient(
+      first.sessionId
+    )
+
+    const firstCall = await callNext(
+      'doctor',
+      first.sessionId
+    )
+
+    expect(firstCall.status).toBe(200)
+
+    expect(
+      firstCall.body.appointment.id
+    ).toBe(first.id)
+
+    const completed = await complete(
+      'doctor',
+      first.id
+    )
+
+    expect(completed.status).toBe(200)
+
+    const secondCall = await callNext(
+      'doctor',
+      first.sessionId
+    )
+
+    expect(secondCall.status).toBe(200)
+
+    expect(
+      secondCall.body.appointment.id
+    ).toBe(second.id)
+
+    const storedFirst =
+      await storedAppointment(first.id)
+
+    const storedSecond =
+      await storedAppointment(second.id)
+
+    expect(storedFirst.status).toBe(
+      'COMPLETED'
+    )
+
+    expect(storedSecond.status).toBe(
+      'IN_CONSULTATION'
+    )
+  })
+})
+
+describe('No-show management integration', () => {
+  it.each([
+    'BOOKED',
+    'CHECKED_IN',
+  ])(
+    'QUE-35: Receptionist marks %s patient as no-show',
+    async (status) => {
+      const appointment = await fixture({
+        status,
+      })
+
+      const response = await noShow(
+        'reception',
+        appointment.id
+      )
+
+      expect(response.status).toBe(200)
+
+      expect(
+        response.body.appointment.status
+      ).toBe('NO_SHOW')
+
+      const stored =
+        await storedAppointment(
+          appointment.id
+        )
+
+      expect(stored.status).toBe('NO_SHOW')
+    }
+  )
+
+  it('QUE-36: Doctor marks checked-in patient as no-show', async () => {
+    const appointment = await fixture({
+      status: 'CHECKED_IN',
+    })
+
+    const response = await noShow(
+      'doctor',
+      appointment.id
+    )
+
+    expect(response.status).toBe(200)
+
+    expect(
+      response.body.appointment.status
+    ).toBe('NO_SHOW')
+  })
+
+  it('QUE-37: Doctor cannot mark a booked patient as no-show', async () => {
+    const appointment = await fixture()
+
+    const response = await noShow(
+      'doctor',
+      appointment.id
+    )
+
+    expect(response.status).toBe(403)
+
+    expect(response.body.code).toBe(
+      'QUEUE_ACCESS_DENIED'
+    )
+  })
+
+  it.each([
+    'patient',
+    'admin',
+  ])(
+    'QUE-38: Rejects no-show operation by %s',
+    async (role) => {
+      const appointment = await fixture()
+
+      const response = await noShow(
+        role,
+        appointment.id
+      )
+
+      expect(response.status).toBe(403)
+    }
+  )
+
+  it('QUE-39: Rejects cross-branch no-show operation', async () => {
+    const appointment = await fixture({
+      crossBranch: true,
+    })
+
+    const response = await noShow(
+      'reception',
+      appointment.id
+    )
+
+    expect(response.status).toBe(403)
+
+    expect(response.body.code).toBe(
+      'BRANCH_ACCESS_DENIED'
+    )
+  })
+
+  it('QUE-40: Rejects no-show by another doctor', async () => {
+    const appointment = await fixture({
+      crossBranch: true,
+      status: 'CHECKED_IN',
+    })
+
+    const response = await noShow(
+      'doctor',
+      appointment.id
+    )
+
+    expect(response.status).toBe(403)
+  })
+
+  it.each([
+    'COMPLETED',
+    'CANCELLED',
+    'IN_CONSULTATION',
+  ])(
+    'QUE-41: Rejects no-show from %s',
+    async (status) => {
+      const appointment = await fixture({
+        status,
+      })
+
+      const response = await noShow(
+        'reception',
+        appointment.id
+      )
+
+      expect(response.status).toBe(409)
+
+      expect(response.body.code).toBe(
+        'INVALID_STATUS_TRANSITION'
+      )
+    }
+  )
+
+  it('QUE-42: Repeated no-show remains idempotent', async () => {
+    const appointment = await fixture()
+
+    const first = await noShow(
+      'reception',
+      appointment.id
+    )
+
+    const second = await noShow(
+      'reception',
+      appointment.id
+    )
+
+    expect(first.status).toBe(200)
+    expect(second.status).toBe(200)
+
+    expect(
+      first.body.appointment.updatedAt
+    ).toBe(
+      second.body.appointment.updatedAt
+    )
+  })
+
+  it('QUE-43: Rejects no-show before session starts', async () => {
+    const appointment = await fixture()
+
+    const now = Date.now()
+
+    await prisma.session.update({
+      where: {
+        id: appointment.sessionId,
+      },
+
+      data: {
+        startsAt: new Date(
+          now + 60 * 60 * 1000
+        ),
+
+        endsAt: new Date(
+          now + 3 * 60 * 60 * 1000
+        ),
+      },
+    })
+
+    const response = await noShow(
+      'reception',
+      appointment.id
+    )
+
+    expect(response.status).toBe(409)
+
+    expect(response.body.code).toBe(
+      'SESSION_NOT_STARTED'
+    )
+  })
+
+  it('QUE-44: Allows no-show after session expires', async () => {
+    const appointment = await fixture({
+      expired: true,
+    })
+
+    const response = await noShow(
+      'reception',
+      appointment.id
+    )
+
+    expect(response.status).toBe(200)
+
+    expect(
+      response.body.appointment.status
+    ).toBe('NO_SHOW')
+  })
+
+  it('QUE-45: Call Next skips no-show patients', async () => {
+    const first = await fixture({
+      status: 'CHECKED_IN',
+    })
+
+    const second = await addQueuePatient(
+      first.sessionId
+    )
+
+    const absent = await noShow(
+      'reception',
+      first.id
+    )
+
+    expect(absent.status).toBe(200)
+
+    const called = await callNext(
+      'doctor',
+      first.sessionId
+    )
+
+    expect(called.status).toBe(200)
+
+    expect(
+      called.body.appointment.id
+    ).toBe(second.id)
+  })
+
+  it('QUE-46: Concurrent Call Next and no-show cannot both succeed', async () => {
+    const appointment = await fixture({
+      status: 'CHECKED_IN',
+    })
+
+    const responses = await Promise.all([
+      callNext(
+        'doctor',
+        appointment.sessionId
+      ),
+
+      noShow(
+        'reception',
+        appointment.id
+      ),
+    ])
+
+    expect(
+      responses
+        .map(item => item.status)
+        .sort((a, b) => a - b)
+    ).toEqual([200, 409])
+
+    const stored = await storedAppointment(
+      appointment.id
+    )
+
+    expect([
+      'IN_CONSULTATION',
+      'NO_SHOW',
+    ]).toContain(stored.status)
+
+    if (stored.status === 'IN_CONSULTATION') {
+      expect(responses[0].status).toBe(200)
+      expect(responses[1].status).toBe(409)
+    } else {
+      expect(responses[0].status).toBe(409)
+      expect(responses[1].status).toBe(200)
+    }
+
+    console.log(
+      '[SQA] Call Next/no-show race:',
+      'one successful operation,',
+      'one rejected operation'
+    )
+  })
+
+  it('QUE-47: Rejects no-show for cancelled sessions', async () => {
+    const appointment = await fixture({
+      sessionStatus: 'CANCELLED',
+    })
+
+    const response = await noShow(
+      'reception',
+      appointment.id
+    )
+
+    expect(response.status).toBe(409)
+
+    expect(response.body.code).toBe(
+      'SESSION_CANCELLED'
+    )
+  })
+})
+
+describe('Complete appointment lifecycle', () => {
+  it('QUE-48: BOOKED to CHECKED_IN to IN_CONSULTATION to COMPLETED', async () => {
+    const appointment = await fixture()
+
+    expect(appointment.status).toBe('BOOKED')
+
+    const checkedIn = await checkIn(
+      'reception',
+      appointment.id
+    )
+
+    expect(checkedIn.status).toBe(200)
+
+    expect(
+      checkedIn.body.appointment.status
+    ).toBe('CHECKED_IN')
+
+    const called = await callNext(
+      'doctor',
+      appointment.sessionId
+    )
+
+    expect(called.status).toBe(200)
+
+    expect(
+      called.body.appointment.status
+    ).toBe('IN_CONSULTATION')
+
+    const completed = await complete(
+      'doctor',
+      appointment.id
+    )
+
+    expect(completed.status).toBe(200)
+
+    const stored = await storedAppointment(
+      appointment.id
+    )
+
+    expect(stored.status).toBe('COMPLETED')
+
+    expect(stored.checkedInAt).not.toBeNull()
+    expect(stored.calledAt).not.toBeNull()
+    expect(stored.completedAt).not.toBeNull()
+
+    expect(
+      stored.calledAt.getTime()
+    ).toBeGreaterThanOrEqual(
+      stored.checkedInAt.getTime()
+    )
+
+    expect(
+      stored.completedAt.getTime()
+    ).toBeGreaterThanOrEqual(
+      stored.calledAt.getTime()
+    )
+
+    console.log(
+      '[SQA] Full appointment lifecycle verified'
+    )
+  })
+})

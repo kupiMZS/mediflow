@@ -275,3 +275,131 @@ export async function callNextPatient(
     transactionOptions
   )
 }
+
+export async function completeConsultation(
+  appointmentId,
+  user
+) {
+  if (user.role !== 'DOCTOR') {
+    throw new ApiError(
+      403,
+      'Only doctors can complete consultations',
+      'QUEUE_ACCESS_DENIED'
+    )
+  }
+
+  return prisma.$transaction(
+    async (tx) => {
+      const {
+        appointment,
+      } = await getLockedAppointment(
+        tx,
+        appointmentId,
+        user
+      )
+
+      if (
+        appointment.status ===
+        APPOINTMENT_STATUS.COMPLETED
+      ) {
+        return appointment
+      }
+
+      assertTransition(
+        appointment.status,
+        APPOINTMENT_STATUS.COMPLETED,
+        user.role
+      )
+
+      return tx.appointment.update({
+        where: {
+          id: appointmentId,
+        },
+
+        data: {
+          status:
+            APPOINTMENT_STATUS.COMPLETED,
+
+          completedAt: new Date(),
+        },
+
+        include: queueAppointmentInclude,
+      })
+    },
+
+    transactionOptions
+  )
+}
+
+export async function markNoShow(
+  appointmentId,
+  user
+) {
+  if (
+    !['DOCTOR', 'RECEPTIONIST']
+      .includes(user.role)
+  ) {
+    throw new ApiError(
+      403,
+      'You cannot mark patients as absent',
+      'QUEUE_ACCESS_DENIED'
+    )
+  }
+
+  return prisma.$transaction(
+    async (tx) => {
+      const {
+        appointment,
+        session,
+      } = await getLockedAppointment(
+        tx,
+        appointmentId,
+        user
+      )
+
+      if (
+        appointment.status ===
+        APPOINTMENT_STATUS.NO_SHOW
+      ) {
+        return appointment
+      }
+
+      if (session.status === 'CANCELLED') {
+        throw new ApiError(
+          409,
+          'The consultation session was cancelled',
+          'SESSION_CANCELLED'
+        )
+      }
+
+      if (session.startsAt > new Date()) {
+        throw new ApiError(
+          409,
+          'Consultation session has not started',
+          'SESSION_NOT_STARTED'
+        )
+      }
+
+      assertTransition(
+        appointment.status,
+        APPOINTMENT_STATUS.NO_SHOW,
+        user.role
+      )
+
+      return tx.appointment.update({
+        where: {
+          id: appointmentId,
+        },
+
+        data: {
+          status:
+            APPOINTMENT_STATUS.NO_SHOW,
+        },
+
+        include: queueAppointmentInclude,
+      })
+    },
+
+    transactionOptions
+  )
+}
