@@ -1,3 +1,4 @@
+import { Link as PortalLink } from 'react-router-dom'
 import { Navigate } from 'react-router-dom'
 
 import {
@@ -96,6 +97,110 @@ export default function Dashboard() {
       </aside>
 
       <main className="min-w-0 flex-1">
+      {/* MEDIFLOW_ADMIN_ACTIONS */}
+      {user.role === 'ADMIN' && (
+        <section className="grid gap-4 p-4 sm:p-6">
+          <PortalLink
+            to="/admin/sessions"
+            className="group rounded-2xl bg-teal-600 p-6 text-white shadow-sm transition hover:bg-teal-700"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <CalendarDays className="h-7 w-7 text-teal-100" />
+              <ArrowUpRight className="h-5 w-5 transition group-hover:-translate-y-1 group-hover:translate-x-1" />
+            </div>
+
+            <p className="mt-5 text-xs font-semibold uppercase tracking-widest text-teal-100">
+              Administration
+            </p>
+
+            <h2 className="mt-2 text-xl font-bold">
+              Manage sessions
+            </h2>
+
+            <p className="mt-2 text-sm leading-relaxed text-teal-50">
+              Create consultation schedules, coordinate doctors
+              and monitor appointment capacity.
+            </p>
+          </PortalLink>
+        </section>
+      )}
+
+      {/* MEDIFLOW_RECEPTION_ACTIONS */}
+      {user.role === 'RECEPTIONIST' && (
+        <section className="mb-6 grid gap-4 sm:grid-cols-2">
+
+          <PortalLink
+            to="/reception/patients"
+            className="rounded-2xl bg-teal-600 p-5 text-white shadow-sm transition hover:bg-teal-700"
+          >
+            <p className="text-xs font-semibold uppercase tracking-widest text-teal-100">
+              Reception services
+            </p>
+
+            <h2 className="mt-2 text-xl font-bold">
+              Patient management
+            </h2>
+
+            <p className="mt-2 text-sm text-teal-50">
+              Find patients, register walk-ins and book consultations.
+            </p>
+          </PortalLink>
+
+          <PortalLink
+            to="/reception/appointments"
+            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-teal-400"
+          >
+            <p className="text-xs font-semibold uppercase tracking-widest text-teal-600">
+              Appointment services
+            </p>
+
+            <h2 className="mt-2 text-xl font-bold text-slate-900">
+              Manage appointments
+            </h2>
+
+            <p className="mt-2 text-sm text-slate-500">
+              View and manage bookings in your assigned branches.
+            </p>
+          </PortalLink>
+
+        </section>
+      )}
+
+      {/* MEDIFLOW_PATIENT_ACTIONS */}
+      {user.role === 'PATIENT' && (
+        <section className="mb-6 grid gap-4 sm:grid-cols-2">
+          <PortalLink
+            to="/patient/book"
+            className="rounded-2xl bg-teal-600 p-5 text-white shadow-sm transition hover:bg-teal-700"
+          >
+            <p className="text-xs font-semibold uppercase tracking-widest text-teal-100">
+              Online booking
+            </p>
+            <h2 className="mt-2 text-xl font-bold">
+              Book an appointment
+            </h2>
+            <p className="mt-2 text-sm text-teal-50">
+              Find a doctor and reserve your consultation.
+            </p>
+          </PortalLink>
+
+          <PortalLink
+            to="/patient/appointments"
+            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-teal-400"
+          >
+            <p className="text-xs font-semibold uppercase tracking-widest text-teal-600">
+              Patient services
+            </p>
+            <h2 className="mt-2 text-xl font-bold text-slate-900">
+              My appointments
+            </h2>
+            <p className="mt-2 text-sm text-slate-500">
+              View serial numbers and manage bookings.
+            </p>
+          </PortalLink>
+        </section>
+      )}
+
 
         <header className="flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-6 py-4 lg:px-10">
 

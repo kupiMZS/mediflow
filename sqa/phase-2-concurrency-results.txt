@@ -1,0 +1,132 @@
+
+======================================
+CONCURRENCY TEST RUN 1 OF 5
+======================================
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/kabbo/projects/mediflow/backend[39m
+
+[90mstdout[2m | tests/booking.integration.test.js
+[22m[39m[SQA] Using isolated mediflow_test database
+
+[90mstderr[2m | tests/booking.integration.test.js
+[22m[39m◇ injected env (6) from .env
+
+[90mstdout[2m | tests/booking.integration.test.js[2m > [22m[2mAppointment booking integration[2m > [22m[2mINT-14: Concurrent booking cannot exceed capacity
+[22m[39m[SQA] Last-slot race: 1 successful booking, 1 rejected booking, 0 overbookings
+
+[90mstdout[2m | tests/booking.integration.test.js[2m > [22m[2mAppointment authorization integration
+[22m[39m[SQA] Integration test fixtures cleaned up
+
+ [32m✓[39m tests/booking.integration.test.js [2m([22m[2m25 tests[22m[2m | [22m[33m21 skipped[39m[2m)[22m[33m 1649[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[2m | [22m[33m21 skipped[39m[90m (25)[39m
+[2m   Start at [22m 07:29:01
+[2m   Duration [22m 2.09s[2m (tests 84%, import 12%, transform 3%, setup 1%)[22m
+
+
+======================================
+CONCURRENCY TEST RUN 2 OF 5
+======================================
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/kabbo/projects/mediflow/backend[39m
+
+[90mstdout[2m | tests/booking.integration.test.js
+[22m[39m[SQA] Using isolated mediflow_test database
+
+[90mstderr[2m | tests/booking.integration.test.js
+[22m[39m◇ injected env (6) from .env
+
+[90mstdout[2m | tests/booking.integration.test.js[2m > [22m[2mAppointment booking integration[2m > [22m[2mINT-14: Concurrent booking cannot exceed capacity
+[22m[39m[SQA] Last-slot race: 1 successful booking, 1 rejected booking, 0 overbookings
+
+[90mstdout[2m | tests/booking.integration.test.js[2m > [22m[2mAppointment authorization integration
+[22m[39m[SQA] Integration test fixtures cleaned up
+
+ [32m✓[39m tests/booking.integration.test.js [2m([22m[2m25 tests[22m[2m | [22m[33m21 skipped[39m[2m)[22m[33m 1708[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[2m | [22m[33m21 skipped[39m[90m (25)[39m
+[2m   Start at [22m 07:29:04
+[2m   Duration [22m 2.15s[2m (tests 84%, import 12%, transform 3%, setup 1%)[22m
+
+
+======================================
+CONCURRENCY TEST RUN 3 OF 5
+======================================
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/kabbo/projects/mediflow/backend[39m
+
+[90mstdout[2m | tests/booking.integration.test.js
+[22m[39m[SQA] Using isolated mediflow_test database
+
+[90mstderr[2m | tests/booking.integration.test.js
+[22m[39m◇ injected env (6) from .env
+
+[90mstdout[2m | tests/booking.integration.test.js[2m > [22m[2mAppointment booking integration[2m > [22m[2mINT-14: Concurrent booking cannot exceed capacity
+[22m[39m[SQA] Last-slot race: 1 successful booking, 1 rejected booking, 0 overbookings
+
+[90mstdout[2m | tests/booking.integration.test.js[2m > [22m[2mAppointment authorization integration
+[22m[39m[SQA] Integration test fixtures cleaned up
+
+ [32m✓[39m tests/booking.integration.test.js [2m([22m[2m25 tests[22m[2m | [22m[33m21 skipped[39m[2m)[22m[33m 1627[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[2m | [22m[33m21 skipped[39m[90m (25)[39m
+[2m   Start at [22m 07:29:06
+[2m   Duration [22m 2.05s[2m (tests 84%, import 12%, transform 3%, setup 1%)[22m
+
+
+======================================
+CONCURRENCY TEST RUN 4 OF 5
+======================================
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/kabbo/projects/mediflow/backend[39m
+
+[90mstdout[2m | tests/booking.integration.test.js
+[22m[39m[SQA] Using isolated mediflow_test database
+
+[90mstderr[2m | tests/booking.integration.test.js
+[22m[39m◇ injected env (6) from .env
+
+[90mstdout[2m | tests/booking.integration.test.js[2m > [22m[2mAppointment booking integration[2m > [22m[2mINT-14: Concurrent booking cannot exceed capacity
+[22m[39m[SQA] Last-slot race: 1 successful booking, 1 rejected booking, 0 overbookings
+
+[90mstdout[2m | tests/booking.integration.test.js[2m > [22m[2mAppointment authorization integration
+[22m[39m[SQA] Integration test fixtures cleaned up
+
+ [32m✓[39m tests/booking.integration.test.js [2m([22m[2m25 tests[22m[2m | [22m[33m21 skipped[39m[2m)[22m[33m 1646[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[2m | [22m[33m21 skipped[39m[90m (25)[39m
+[2m   Start at [22m 07:29:09
+[2m   Duration [22m 2.04s[2m (tests 85%, import 11%, transform 3%, setup 1%)[22m
+
+
+======================================
+CONCURRENCY TEST RUN 5 OF 5
+======================================
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/kabbo/projects/mediflow/backend[39m
+
+[90mstdout[2m | tests/booking.integration.test.js
+[22m[39m[SQA] Using isolated mediflow_test database
+
+[90mstderr[2m | tests/booking.integration.test.js
+[22m[39m◇ injected env (6) from .env
+
+[90mstdout[2m | tests/booking.integration.test.js[2m > [22m[2mAppointment booking integration[2m > [22m[2mINT-14: Concurrent booking cannot exceed capacity
+[22m[39m[SQA] Last-slot race: 1 successful booking, 1 rejected booking, 0 overbookings
+
+[90mstdout[2m | tests/booking.integration.test.js[2m > [22m[2mAppointment authorization integration
+[22m[39m[SQA] Integration test fixtures cleaned up
+
+ [32m✓[39m tests/booking.integration.test.js [2m([22m[2m25 tests[22m[2m | [22m[33m21 skipped[39m[2m)[22m[33m 1590[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[2m | [22m[33m21 skipped[39m[90m (25)[39m
+[2m   Start at [22m 07:29:12
+[2m   Duration [22m 1.98s[2m (tests 85%, import 12%, transform 3%, setup 1%)[22m
+
+
+SUCCESS: All 20 repeated concurrency tests passed.
