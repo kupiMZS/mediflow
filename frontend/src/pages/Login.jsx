@@ -17,7 +17,7 @@ import {
 import Brand from '../components/Brand'
 import { useAuth } from '../context/AuthContext'
 
-const demos = [
+const demos = import.meta.env.DEV ? [
   {
     role: 'Patient',
     icon: UserRound,
@@ -42,7 +42,7 @@ const demos = [
     email: 'admin@mediflow.demo',
     password: 'DemoAdmin123!',
   },
-]
+] : []
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -261,6 +261,7 @@ export default function Login() {
 
           </form>
 
+          {import.meta.env.DEV && (
           <div className="mt-8 border-t border-slate-200 pt-6">
 
             <p className="mb-4 text-center text-sm text-slate-500">
@@ -288,11 +289,12 @@ export default function Login() {
 
             </div>
 
-            <p className="mt-5 text-center text-xs text-slate-400">
-              Demonstration environment. All patient data is fictional.
-            </p>
-
           </div>
+          )}
+
+          <p className="mt-5 text-center text-xs text-slate-400">
+            Demonstration environment. All patient data is fictional.
+          </p>
 
         </div>
 

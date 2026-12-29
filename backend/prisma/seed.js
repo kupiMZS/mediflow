@@ -20,11 +20,10 @@ async function createUser(name, email, password, role) {
 }
 
 async function main() {
-  if (
-    process.env.NODE_ENV === 'production' &&
-    process.env.ALLOW_DEMO_SEED !== 'true'
-  ) {
-    throw new Error('Demo seeding is disabled')
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(
+      'Development seeding is forbidden in production. Use seed:production.'
+    )
   }
 
   const dhaka = await prisma.branch.upsert({

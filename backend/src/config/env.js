@@ -10,6 +10,12 @@ const schema = z.object({
     'production',
   ]).default('development'),
 
+  TRUST_PROXY_HOPS: z.coerce.number()
+    .int()
+    .min(0)
+    .max(5)
+    .default(0),
+
   DATABASE_URL: z.string().min(1),
 
   JWT_SECRET: z.string().min(32),

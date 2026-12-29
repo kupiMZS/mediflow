@@ -1,9 +1,7 @@
-import dotenv from 'dotenv'
+import 'dotenv/config'
 import { spawnSync } from 'node:child_process'
 
-const { parsed } = dotenv.config()
-
-const testUrl = parsed?.TEST_DATABASE_URL
+const testUrl = process.env.TEST_DATABASE_URL
 
 if (!testUrl) {
   throw new Error('TEST_DATABASE_URL is required')
@@ -12,6 +10,7 @@ if (!testUrl) {
 const url = new URL(testUrl)
 
 if (
+  !['postgresql:', 'postgres:'].includes(url.protocol) ||
   url.pathname !== '/mediflow_test' ||
   !['localhost', '127.0.0.1'].includes(url.hostname)
 ) {
@@ -40,5 +39,9 @@ const result = spawnSync(command[0], command[1], {
     NODE_ENV: 'test',
   },
 })
+
+if (result.error) {
+  console.error('Operation failed:', result.error.message)
+}
 
 process.exit(result.status ?? 1)
