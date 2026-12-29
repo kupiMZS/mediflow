@@ -44,6 +44,8 @@ const defaultActions = [
   'PATIENT_CALLED',
   'CONSULTATION_COMPLETED',
   'APPOINTMENT_NO_SHOW',
+  'SESSION_CREATED',
+  'PATIENT_REGISTERED',
 ]
 
 const actionColors = {
@@ -64,6 +66,12 @@ const actionColors = {
 
   APPOINTMENT_NO_SHOW:
     'bg-amber-100 text-amber-800',
+
+  SESSION_CREATED:
+    'bg-violet-100 text-violet-800',
+
+  PATIENT_REGISTERED:
+    'bg-cyan-100 text-cyan-800',
 }
 
 const controlClass =

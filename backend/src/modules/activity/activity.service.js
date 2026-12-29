@@ -137,3 +137,57 @@ export async function recordAppointmentActivity(
 
   return appointment
 }
+
+const administrativeActivities = Object.freeze({
+  SESSION_CREATED: 'Session',
+  PATIENT_REGISTERED: 'Patient',
+})
+
+/**
+ * Records an administrative operation inside the
+ * same transaction as the underlying operation.
+ *
+ * Patient names, phone numbers, dates of birth
+ * and credentials must not be copied into logs.
+ */
+export async function recordAdministrativeActivity(
+  tx,
+  activity,
+  actor
+) {
+  if (
+    !activity ||
+    !Object.hasOwn(
+      administrativeActivities,
+      activity.action
+    )
+  ) {
+    throw new Error(
+      'Unsupported administrative activity'
+    )
+  }
+
+  if (
+    typeof actor?.id !== 'string' ||
+    !actor.id.trim() ||
+    typeof activity.entityId !== 'string' ||
+    !activity.entityId.trim()
+  ) {
+    throw new Error(
+      'Invalid administrative activity'
+    )
+  }
+
+  return tx.auditLog.create({
+    data: {
+      actorId: actor.id,
+
+      action: activity.action,
+
+      entity:
+        administrativeActivities[activity.action],
+
+      entityId: activity.entityId,
+    },
+  })
+}

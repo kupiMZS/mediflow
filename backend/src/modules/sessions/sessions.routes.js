@@ -40,7 +40,8 @@ router.post(
   validate(createSessionSchema),
   async (req, res) => {
     const session = await createSession(
-      req.validated
+      req.validated,
+      req.user
     )
 
     res.status(201).json({

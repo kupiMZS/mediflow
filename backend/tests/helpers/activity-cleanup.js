@@ -93,3 +93,46 @@ export async function cleanupAppointmentActivity(
     })
   }
 }
+
+export async function cleanupAdministrativeActivity(
+  tx,
+  { sessionIds = [], patientIds = [] }
+) {
+  const url = new URL(
+    process.env.DATABASE_URL
+  )
+
+  if (
+    url.pathname !== '/mediflow_test' ||
+    !['localhost', '127.0.0.1']
+      .includes(url.hostname)
+  ) {
+    throw new Error(
+      'Unsafe administrative activity cleanup database'
+    )
+  }
+
+  if (sessionIds.length > 0) {
+    await tx.auditLog.deleteMany({
+      where: {
+        action: 'SESSION_CREATED',
+        entity: 'Session',
+        entityId: {
+          in: sessionIds,
+        },
+      },
+    })
+  }
+
+  if (patientIds.length > 0) {
+    await tx.auditLog.deleteMany({
+      where: {
+        action: 'PATIENT_REGISTERED',
+        entity: 'Patient',
+        entityId: {
+          in: patientIds,
+        },
+      },
+    })
+  }
+}

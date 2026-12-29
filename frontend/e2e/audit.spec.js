@@ -1030,3 +1030,124 @@ test.describe('Audit authorization and responsiveness', () => {
   }
 
 })
+
+test.describe('Administrative audit events', () => {
+
+  function administrativeRecords() {
+    const session = sampleRecords().find(
+      item => item.action === 'SESSION_CREATED'
+    )
+
+    if (!session) {
+      throw new Error(
+        'Session audit fixture is missing'
+      )
+    }
+
+    return [
+      {
+        ...session,
+        details: null,
+      },
+      {
+        ...session,
+        id: '10f87272-21b2-4b02-8aac-f91bcbf55d01',
+        action: 'PATIENT_REGISTERED',
+        entity: 'Patient',
+        entityId: '10f87272-21b2-4b02-8aac-f91bcbf55d02',
+        details: null,
+      },
+    ]
+  }
+
+  test(
+    'AUDUI-19: Administrator can filter session creation activity',
+    async ({ page }) => {
+      const mock = await mockAndOpen(
+        page,
+        administrativeRecords()
+      )
+
+      await expect(records(page))
+        .toHaveCount(2)
+
+      await page.getByLabel('Action', {
+        exact: true,
+      }).selectOption('SESSION_CREATED')
+
+      await applyFilters(page)
+
+      await expect(records(page))
+        .toHaveCount(1)
+
+      await expect(
+        records(page).first()
+      ).toContainText('Session Created')
+
+      expect(
+        mock.queries.at(-1).action
+      ).toBe('SESSION_CREATED')
+    }
+  )
+
+  test(
+    'AUDUI-20: Administrator can filter patient registration activity',
+    async ({ page }) => {
+      const mock = await mockAndOpen(
+        page,
+        administrativeRecords()
+      )
+
+      await expect(records(page))
+        .toHaveCount(2)
+
+      await page.getByLabel('Action', {
+        exact: true,
+      }).selectOption('PATIENT_REGISTERED')
+
+      await applyFilters(page)
+
+      await expect(records(page))
+        .toHaveCount(1)
+
+      await expect(
+        records(page).first()
+      ).toContainText('Patient Registered')
+
+      expect(
+        mock.queries.at(-1).action
+      ).toBe('PATIENT_REGISTERED')
+    }
+  )
+
+  test(
+    'AUDUI-21: Administrator can filter the Patient entity',
+    async ({ page }) => {
+      const mock = await mockAndOpen(
+        page,
+        administrativeRecords()
+      )
+
+      await expect(records(page))
+        .toHaveCount(2)
+
+      await page.getByLabel('Entity', {
+        exact: true,
+      }).selectOption('Patient')
+
+      await applyFilters(page)
+
+      await expect(records(page))
+        .toHaveCount(1)
+
+      await expect(
+        records(page).first()
+      ).toContainText('Patient Registered')
+
+      expect(
+        mock.queries.at(-1).entity
+      ).toBe('Patient')
+    }
+  )
+
+})

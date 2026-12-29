@@ -1,5 +1,9 @@
 import prisma from '../../config/prisma.js'
 import ApiError from '../../utils/ApiError.js'
+
+import {
+  recordAdministrativeActivity,
+} from '../activity/activity.service.js'
 import { getAssignedBranchIds } from '../../utils/access.js'
 
 const patientSelect = {
@@ -33,13 +37,26 @@ async function assertPatientDirectoryAccess(user) {
 export async function createPatient(data, user) {
   await assertPatientDirectoryAccess(user)
 
-  return prisma.patient.create({
-    data: {
-      name: data.name,
-      phone: data.phone,
-      dateOfBirth: new Date(data.dateOfBirth),
-    },
-    select: patientSelect,
+  return prisma.$transaction(async tx => {
+    const patient = await tx.patient.create({
+      data: {
+        name: data.name,
+        phone: data.phone,
+        dateOfBirth: new Date(data.dateOfBirth),
+      },
+      select: patientSelect,
+    })
+
+    await recordAdministrativeActivity(
+      tx,
+      {
+        action: 'PATIENT_REGISTERED',
+        entityId: patient.id,
+      },
+      user
+    )
+
+    return patient
   })
 }
 
