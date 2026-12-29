@@ -131,6 +131,7 @@ describe('Appointment activity service', () => {
           details: {
             status,
             sessionId: appointment.sessionId,
+            notificationId: expect.any(String),
           },
         },
       })
@@ -143,6 +144,7 @@ describe('Appointment activity service', () => {
         tx.notification.create
       ).toHaveBeenCalledWith({
         data: {
+          id: expect.any(String),
           userId: 'patient-user-001',
           title,
           message: expect.any(String),
@@ -155,6 +157,12 @@ describe('Appointment activity service', () => {
 
       expect(notification.message)
         .toContain('7')
+
+      const audit =
+        tx.auditLog.create.mock.calls[0][0].data
+
+      expect(audit.details.notificationId)
+        .toBe(notification.id)
 
       expect(notification.userId)
         .not.toBe(actor.id)

@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+
 const appointmentActivities = Object.freeze({
   BOOKED: {
     action: 'APPOINTMENT_BOOKED',
@@ -90,6 +92,9 @@ export async function recordAppointmentActivity(
       },
     })
 
+  const notificationId =
+    patient.userId ? randomUUID() : null
+
   await tx.auditLog.create({
     data: {
       actorId: actor.id,
@@ -103,6 +108,10 @@ export async function recordAppointmentActivity(
       details: {
         status: appointment.status,
         sessionId: appointment.sessionId,
+
+        ...(notificationId
+          ? { notificationId }
+          : {}),
       },
     },
   })
@@ -113,6 +122,8 @@ export async function recordAppointmentActivity(
   if (patient.userId) {
     await tx.notification.create({
       data: {
+        id: notificationId,
+
         userId: patient.userId,
 
         title: activity.title,

@@ -1,3 +1,5 @@
+import { recordAppointmentActivity } from '../activity/activity.service.js'
+
 import { Prisma } from '@prisma/client'
 
 import prisma from '../../config/prisma.js'
@@ -153,7 +155,7 @@ export async function checkInAppointment(
         user.role
       )
 
-      return tx.appointment.update({
+      const updatedAppointment = await tx.appointment.update({
         where: {
           id: appointmentId,
         },
@@ -167,6 +169,14 @@ export async function checkInAppointment(
 
         include: queueAppointmentInclude,
       })
+
+      await recordAppointmentActivity(
+        tx,
+        updatedAppointment,
+        user
+      )
+
+      return updatedAppointment
     },
 
     transactionOptions
@@ -256,7 +266,7 @@ export async function callNextPatient(
         user.role
       )
 
-      return tx.appointment.update({
+      const updatedAppointment = await tx.appointment.update({
         where: {
           id: nextAppointment.id,
         },
@@ -270,6 +280,14 @@ export async function callNextPatient(
 
         include: queueAppointmentInclude,
       })
+
+      await recordAppointmentActivity(
+        tx,
+        updatedAppointment,
+        user
+      )
+
+      return updatedAppointment
     },
 
     transactionOptions
@@ -311,7 +329,7 @@ export async function completeConsultation(
         user.role
       )
 
-      return tx.appointment.update({
+      const updatedAppointment = await tx.appointment.update({
         where: {
           id: appointmentId,
         },
@@ -325,6 +343,14 @@ export async function completeConsultation(
 
         include: queueAppointmentInclude,
       })
+
+      await recordAppointmentActivity(
+        tx,
+        updatedAppointment,
+        user
+      )
+
+      return updatedAppointment
     },
 
     transactionOptions
@@ -386,7 +412,7 @@ export async function markNoShow(
         user.role
       )
 
-      return tx.appointment.update({
+      const updatedAppointment = await tx.appointment.update({
         where: {
           id: appointmentId,
         },
@@ -398,6 +424,14 @@ export async function markNoShow(
 
         include: queueAppointmentInclude,
       })
+
+      await recordAppointmentActivity(
+        tx,
+        updatedAppointment,
+        user
+      )
+
+      return updatedAppointment
     },
 
     transactionOptions

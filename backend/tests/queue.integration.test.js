@@ -1,3 +1,5 @@
+import { cleanupAppointmentActivity } from './helpers/activity-cleanup.js'
+
 import {
   describe,
   it,
@@ -204,23 +206,28 @@ beforeAll(async () => {
 afterAll(async () => {
   try {
     if (sessionIds.length > 0) {
-      await prisma.$transaction([
-        prisma.appointment.deleteMany({
+      await prisma.$transaction(async tx => {
+        await cleanupAppointmentActivity(
+          tx,
+          sessionIds
+        )
+
+        await tx.appointment.deleteMany({
           where: {
             sessionId: {
               in: sessionIds,
             },
           },
-        }),
+        })
 
-        prisma.session.deleteMany({
+        await tx.session.deleteMany({
           where: {
             id: {
               in: sessionIds,
             },
           },
-        }),
-      ])
+        })
+      })
     }
 
     console.log(

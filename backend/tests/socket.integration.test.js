@@ -1,3 +1,5 @@
+import { cleanupAppointmentActivity } from './helpers/activity-cleanup.js'
+
 import {
   describe,
   it,
@@ -574,23 +576,28 @@ describe('Authorized real-time queue rooms', () => {
   })
 
   afterAll(async () => {
-    await prisma.$transaction([
-      prisma.appointment.deleteMany({
+    await prisma.$transaction(async tx => {
+      await cleanupAppointmentActivity(
+        tx,
+        fixtureSessionIds
+      )
+
+      await tx.appointment.deleteMany({
         where: {
           sessionId: {
             in: fixtureSessionIds,
           },
         },
-      }),
+      })
 
-      prisma.session.deleteMany({
+      await tx.session.deleteMany({
         where: {
           id: {
             in: fixtureSessionIds,
           },
         },
-      }),
-    ])
+      })
+    })
 
     console.log(
       '[SQA] Real-time room fixtures cleaned up'

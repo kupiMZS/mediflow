@@ -1,3 +1,5 @@
+import { cleanupAppointmentActivity } from './helpers/activity-cleanup.js'
+
 import {
   describe,
   it,
@@ -247,6 +249,11 @@ afterAll(async () => {
   try {
     // Delete only records created by this test run.
     await prisma.$transaction(async tx => {
+      await cleanupAppointmentActivity(
+        tx,
+        fixtures.sessions
+      )
+
       await tx.appointment.deleteMany({
         where: {
           sessionId: {

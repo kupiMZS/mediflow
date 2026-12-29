@@ -1,3 +1,5 @@
+import { recordAppointmentActivity } from '../activity/activity.service.js'
+
 import prisma from '../../config/prisma.js'
 import ApiError from '../../utils/ApiError.js'
 
@@ -238,6 +240,12 @@ export async function createAppointment(data, user) {
       },
     })
 
+    await recordAppointmentActivity(
+      tx,
+      appointment,
+      user
+    )
+
     return appointment
   }, {
     isolationLevel: 'ReadCommitted',
@@ -394,7 +402,7 @@ export async function cancelAppointment(id, user) {
       )
     }
 
-    return tx.appointment.update({
+    const updatedAppointment = await tx.appointment.update({
       where: {
         id,
       },
@@ -403,6 +411,14 @@ export async function cancelAppointment(id, user) {
       },
       include: appointmentInclude,
     })
+
+    await recordAppointmentActivity(
+      tx,
+      updatedAppointment,
+      user
+    )
+
+    return updatedAppointment
   }, {
     isolationLevel: 'ReadCommitted',
     maxWait: 5000,
