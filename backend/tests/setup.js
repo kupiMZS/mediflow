@@ -1,8 +1,6 @@
-import dotenv from 'dotenv'
+import 'dotenv/config'
 
-const { parsed } = dotenv.config()
-
-const testDatabase = parsed?.TEST_DATABASE_URL
+const testDatabase = process.env.TEST_DATABASE_URL
 
 if (!testDatabase) {
   throw new Error('TEST_DATABASE_URL is required')
@@ -11,6 +9,7 @@ if (!testDatabase) {
 const url = new URL(testDatabase)
 
 if (
+  !['postgresql:', 'postgres:'].includes(url.protocol) ||
   url.pathname !== '/mediflow_test' ||
   !['localhost', '127.0.0.1'].includes(url.hostname)
 ) {
