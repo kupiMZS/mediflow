@@ -180,3 +180,70 @@ testing only.
 
 Under active development as an academic
 software engineering project.
+
+<!-- MEDIFLOW_PHASE_2 -->
+
+## Appointment Booking System
+
+MediFlow supports multi-branch healthcare appointment
+booking with transactional capacity enforcement.
+
+### Implemented Portals
+
+| Role | Available Features |
+|---|---|
+| Patient | Browse sessions, book, view and cancel appointments |
+| Receptionist | Register patients, search records, manage branch appointments |
+| Administrator | Create sessions, filter schedules, monitor capacity |
+| Doctor | Authentication and authorized session access |
+
+### Technical Highlights
+
+- PostgreSQL row-level locking
+- Concurrency-safe appointment booking
+- Duplicate booking prevention
+- Unique appointment serial numbers
+- Doctor schedule overlap prevention
+- Branch-level authorization
+- Responsive role-based interfaces
+
+### Automated Testing
+
+| Category | Tests Passed |
+|---|---:|
+| Backend authentication | 13 |
+| Backend integration | 25 |
+| Playwright browser tests | 30 |
+| Total | 68 |
+
+Backend tests (from repository root):
+
+```bash
+cd backend
+npm run test:db:migrate
+npm run test:db:seed
+npm test
+```
+
+Browser tests (from repository root):
+
+```bash
+cd frontend
+npx playwright install chromium
+npm run test:e2e
+```
+
+The browser suite automatically starts isolated backend
+and frontend servers on ports 5001 and 5174.
+
+Run backend and browser test suites sequentially
+because they share the isolated test database.
+
+### Additional Documentation
+
+- [Database ERD](ERD.md)
+- [Phase 2 Architecture and Features](PHASE-2.md)
+- [Integration Test Report](sqa/phase-2-integration-test-results.md)
+- [Concurrency Test Evidence](sqa/phase-2-concurrency-results.txt)
+- [Admin Portal Test Report](sqa/phase-2-admin-test-results.md)
+- [Receptionist Portal Test Report](sqa/phase-2-receptionist-test-results.md)
