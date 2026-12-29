@@ -24,6 +24,8 @@ import appointmentRoutes from './modules/appointments/appointments.routes.js'
 
 import queueRoutes from './modules/queue/queue.routes.js'
 
+import notificationRoutes from './modules/notifications/notifications.routes.js'
+
 const app = express()
 
 app.disable('x-powered-by')
@@ -63,6 +65,7 @@ app.get('/api/health', async (req, res) => {
 
 app.use('/api/auth', authRoutes)
 app.use('/api/queue', queueRoutes)
+app.use('/api/notifications', notificationRoutes)
 app.use('/api/appointments', appointmentRoutes)
 app.use('/api/sessions', sessionRoutes)
 app.use('/api/patients', patientRoutes)
