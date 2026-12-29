@@ -490,3 +490,464 @@ describe('Receptionist check-in integration', () => {
     )
   })
 })
+
+async function addQueuePatient(
+  sessionId,
+  status = 'CHECKED_IN'
+) {
+  const secondPatient =
+    await prisma.patient.findFirst({
+      where: {
+        user: {
+          email: 'patient2@mediflow.demo',
+        },
+      },
+    })
+
+  expect(secondPatient).not.toBeNull()
+
+  return prisma.$transaction(async (tx) => {
+    const session =
+      await tx.session.findUnique({
+        where: {
+          id: sessionId,
+        },
+      })
+
+    const appointment =
+      await tx.appointment.create({
+        data: {
+          sessionId,
+          patientId: secondPatient.id,
+          serial: session.nextSerial,
+          status,
+
+          checkedInAt:
+            status === 'CHECKED_IN'
+              ? new Date()
+              : null,
+        },
+      })
+
+    await tx.session.update({
+      where: {
+        id: sessionId,
+      },
+
+      data: {
+        nextSerial: {
+          increment: 1,
+        },
+      },
+    })
+
+    return appointment
+  })
+}
+
+function callNext(role, sessionId) {
+  return request(app)
+    .post(
+      `/api/queue/sessions/${sessionId}/call-next`
+    )
+    .set(
+      'Authorization',
+      `Bearer ${tokens[role]}`
+    )
+}
+
+describe('Doctor Call Next integration', () => {
+  it('QUE-13: Calls a checked-in patient successfully', async () => {
+    const appointment = await fixture({
+      status: 'CHECKED_IN',
+    })
+
+    const response = await callNext(
+      'doctor',
+      appointment.sessionId
+    )
+
+    expect(response.status).toBe(200)
+
+    expect(
+      response.body.appointment.id
+    ).toBe(appointment.id)
+
+    expect(
+      response.body.appointment.status
+    ).toBe('IN_CONSULTATION')
+
+    expect(
+      response.body.appointment.calledAt
+    ).toBeTruthy()
+
+    const stored =
+      await prisma.appointment.findUnique({
+        where: {
+          id: appointment.id,
+        },
+      })
+
+    expect(stored.status).toBe(
+      'IN_CONSULTATION'
+    )
+
+    expect(stored.calledAt).not.toBeNull()
+
+    expect(stored.checkedInAt).not.toBeNull()
+  })
+
+  it('QUE-14: Selects the lowest checked-in serial', async () => {
+    const first = await fixture({
+      status: 'CHECKED_IN',
+    })
+
+    const second = await addQueuePatient(
+      first.sessionId
+    )
+
+    const response = await callNext(
+      'doctor',
+      first.sessionId
+    )
+
+    expect(response.status).toBe(200)
+
+    expect(
+      response.body.appointment.id
+    ).toBe(first.id)
+
+    const waiting =
+      await prisma.appointment.findUnique({
+        where: {
+          id: second.id,
+        },
+      })
+
+    expect(waiting.status).toBe('CHECKED_IN')
+  })
+
+  it('QUE-15: Skips patients who have not checked in', async () => {
+    const first = await fixture({
+      status: 'BOOKED',
+    })
+
+    const second = await addQueuePatient(
+      first.sessionId
+    )
+
+    const response = await callNext(
+      'doctor',
+      first.sessionId
+    )
+
+    expect(response.status).toBe(200)
+
+    expect(
+      response.body.appointment.id
+    ).toBe(second.id)
+
+    const stored =
+      await prisma.appointment.findUnique({
+        where: {
+          id: first.id,
+        },
+      })
+
+    expect(stored.status).toBe('BOOKED')
+  })
+
+  it('QUE-16: Rejects an empty waiting queue', async () => {
+    const appointment = await fixture({
+      status: 'BOOKED',
+    })
+
+    const response = await callNext(
+      'doctor',
+      appointment.sessionId
+    )
+
+    expect(response.status).toBe(409)
+
+    expect(response.body.code).toBe(
+      'QUEUE_EMPTY'
+    )
+  })
+
+  it('QUE-17: Rejects Call Next during an active consultation', async () => {
+    const first = await fixture({
+      status: 'IN_CONSULTATION',
+    })
+
+    const second = await addQueuePatient(
+      first.sessionId
+    )
+
+    const response = await callNext(
+      'doctor',
+      first.sessionId
+    )
+
+    expect(response.status).toBe(409)
+
+    expect(response.body.code).toBe(
+      'CONSULTATION_IN_PROGRESS'
+    )
+
+    const waiting =
+      await prisma.appointment.findUnique({
+        where: {
+          id: second.id,
+        },
+      })
+
+    expect(waiting.status).toBe('CHECKED_IN')
+  })
+
+  it.each([
+    'patient',
+    'reception',
+    'admin',
+  ])(
+    'QUE-18: Rejects Call Next by %s',
+    async (role) => {
+      const appointment = await fixture({
+        status: 'CHECKED_IN',
+      })
+
+      const response = await callNext(
+        role,
+        appointment.sessionId
+      )
+
+      expect(response.status).toBe(403)
+
+      const stored =
+        await prisma.appointment.findUnique({
+          where: {
+            id: appointment.id,
+          },
+        })
+
+      expect(stored.status).toBe('CHECKED_IN')
+      expect(stored.calledAt).toBeNull()
+    }
+  )
+
+  it('QUE-19: Rejects another doctor’s session', async () => {
+    const appointment = await fixture({
+      status: 'CHECKED_IN',
+      crossBranch: true,
+    })
+
+    const response = await callNext(
+      'doctor',
+      appointment.sessionId
+    )
+
+    expect(response.status).toBe(403)
+
+    expect(response.body.code).toBe(
+      'QUEUE_ACCESS_DENIED'
+    )
+  })
+
+  it('QUE-20: Rejects closed sessions', async () => {
+    const appointment = await fixture({
+      status: 'CHECKED_IN',
+      sessionStatus: 'CLOSED',
+    })
+
+    const response = await callNext(
+      'doctor',
+      appointment.sessionId
+    )
+
+    expect(response.status).toBe(409)
+
+    expect(response.body.code).toBe(
+      'SESSION_NOT_OPEN'
+    )
+  })
+
+  it('QUE-21: Rejects expired sessions', async () => {
+    const appointment = await fixture({
+      status: 'CHECKED_IN',
+      expired: true,
+    })
+
+    const response = await callNext(
+      'doctor',
+      appointment.sessionId
+    )
+
+    expect(response.status).toBe(409)
+
+    expect(response.body.code).toBe(
+      'SESSION_EXPIRED'
+    )
+  })
+
+  it('QUE-22: Rejects sessions that have not started', async () => {
+    const appointment = await fixture({
+      status: 'CHECKED_IN',
+    })
+
+    const now = Date.now()
+
+    await prisma.session.update({
+      where: {
+        id: appointment.sessionId,
+      },
+
+      data: {
+        startsAt: new Date(
+          now + 60 * 60 * 1000
+        ),
+
+        endsAt: new Date(
+          now + 3 * 60 * 60 * 1000
+        ),
+      },
+    })
+
+    const response = await callNext(
+      'doctor',
+      appointment.sessionId
+    )
+
+    expect(response.status).toBe(409)
+
+    expect(response.body.code).toBe(
+      'SESSION_NOT_STARTED'
+    )
+  })
+
+  it('QUE-23: Rejects missing sessions', async () => {
+    const response = await callNext(
+      'doctor',
+      'missing-queue-test-session'
+    )
+
+    expect(response.status).toBe(404)
+
+    expect(response.body.code).toBe(
+      'SESSION_NOT_FOUND'
+    )
+  })
+
+  it('QUE-24: Rejects unauthenticated Call Next requests', async () => {
+    const appointment = await fixture({
+      status: 'CHECKED_IN',
+    })
+
+    const response = await request(app)
+      .post(
+        `/api/queue/sessions/${appointment.sessionId}/call-next`
+      )
+
+    expect(response.status).toBe(401)
+  })
+
+  it('QUE-25: Concurrent Call Next cannot activate two patients', async () => {
+    const first = await fixture({
+      status: 'CHECKED_IN',
+    })
+
+    await addQueuePatient(
+      first.sessionId
+    )
+
+    const responses = await Promise.all([
+      callNext('doctor', first.sessionId),
+      callNext('doctor', first.sessionId),
+    ])
+
+    expect(
+      responses
+        .map(item => item.status)
+        .sort((a, b) => a - b)
+    ).toEqual([200, 409])
+
+    const success = responses.find(
+      item => item.status === 200
+    )
+
+    const rejected = responses.find(
+      item => item.status === 409
+    )
+
+    expect(
+      success.body.appointment.id
+    ).toBe(first.id)
+
+    expect(rejected.body.code).toBe(
+      'CONSULTATION_IN_PROGRESS'
+    )
+
+    const appointments =
+      await prisma.appointment.findMany({
+        where: {
+          sessionId: first.sessionId,
+        },
+
+        orderBy: {
+          serial: 'asc',
+        },
+      })
+
+    expect(
+      appointments.map(item => item.status)
+    ).toEqual([
+      'IN_CONSULTATION',
+      'CHECKED_IN',
+    ])
+
+    console.log(
+      '[SQA] Call Next race:',
+      '1 active consultation,',
+      '1 waiting patient,',
+      '0 duplicate active consultations'
+    )
+  })
+
+  it('QUE-26: Database rejects multiple active consultations', async () => {
+    const first = await fixture({
+      status: 'IN_CONSULTATION',
+    })
+
+    const second = await addQueuePatient(
+      first.sessionId
+    )
+
+    await expect(
+      prisma.appointment.update({
+        where: {
+          id: second.id,
+        },
+
+        data: {
+          status: 'IN_CONSULTATION',
+          calledAt: new Date(),
+        },
+      })
+    ).rejects.toMatchObject({
+      code: 'P2002',
+    })
+
+    const activeCount =
+      await prisma.appointment.count({
+        where: {
+          sessionId: first.sessionId,
+          status: 'IN_CONSULTATION',
+        },
+      })
+
+    expect(activeCount).toBe(1)
+
+    console.log(
+      '[SQA] Database constraint verified:',
+      'multiple active consultations rejected'
+    )
+  })
+})

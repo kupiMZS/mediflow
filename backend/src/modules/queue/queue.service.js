@@ -172,3 +172,106 @@ export async function checkInAppointment(
     transactionOptions
   )
 }
+
+export async function callNextPatient(
+  sessionId,
+  user
+) {
+  if (user.role !== 'DOCTOR') {
+    throw new ApiError(
+      403,
+      'Only doctors can call the next patient',
+      'QUEUE_ACCESS_DENIED'
+    )
+  }
+
+  return prisma.$transaction(
+    async (tx) => {
+      const session = await lockSession(
+        tx,
+        sessionId
+      )
+
+      await assertQueueAccess(
+        tx,
+        user,
+        session
+      )
+
+      assertSessionAvailable(session)
+
+      if (session.startsAt > new Date()) {
+        throw new ApiError(
+          409,
+          'Consultation session has not started',
+          'SESSION_NOT_STARTED'
+        )
+      }
+
+      const activeAppointment =
+        await tx.appointment.findFirst({
+          where: {
+            sessionId,
+            status:
+              APPOINTMENT_STATUS.IN_CONSULTATION,
+          },
+
+          select: {
+            id: true,
+          },
+        })
+
+      if (activeAppointment) {
+        throw new ApiError(
+          409,
+          'Complete the current consultation first',
+          'CONSULTATION_IN_PROGRESS'
+        )
+      }
+
+      const nextAppointment =
+        await tx.appointment.findFirst({
+          where: {
+            sessionId,
+            status:
+              APPOINTMENT_STATUS.CHECKED_IN,
+          },
+
+          orderBy: {
+            serial: 'asc',
+          },
+        })
+
+      if (!nextAppointment) {
+        throw new ApiError(
+          409,
+          'No checked-in patients are waiting',
+          'QUEUE_EMPTY'
+        )
+      }
+
+      assertTransition(
+        nextAppointment.status,
+        APPOINTMENT_STATUS.IN_CONSULTATION,
+        user.role
+      )
+
+      return tx.appointment.update({
+        where: {
+          id: nextAppointment.id,
+        },
+
+        data: {
+          status:
+            APPOINTMENT_STATUS.IN_CONSULTATION,
+
+          calledAt: new Date(),
+        },
+
+        include: queueAppointmentInclude,
+      })
+    },
+
+    transactionOptions
+  )
+}

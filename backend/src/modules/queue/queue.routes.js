@@ -11,10 +11,12 @@ import {
 
 import {
   appointmentIdSchema,
+  sessionIdSchema,
 } from './queue.schemas.js'
 
 import {
   checkInAppointment,
+  callNextPatient,
 } from './queue.service.js'
 
 const router = Router()
@@ -40,6 +42,31 @@ router.patch(
 
     res.json({
       message: 'Patient checked in successfully',
+      appointment,
+    })
+  }
+)
+
+
+router.post(
+  '/sessions/:sessionId/call-next',
+
+  authorize('DOCTOR'),
+
+  validate(
+    sessionIdSchema,
+    'params'
+  ),
+
+  async (req, res) => {
+    const appointment =
+      await callNextPatient(
+        req.validated.sessionId,
+        req.user
+      )
+
+    res.json({
+      message: 'Next patient called successfully',
       appointment,
     })
   }
