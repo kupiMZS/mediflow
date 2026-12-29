@@ -1,3 +1,8 @@
+import {
+  setNotificationSocketServer,
+  notificationRoom,
+} from './socket.notifications.js'
+
 import { registerQueueHandlers } from './socket.rooms.js'
 import { setSocketServer } from './socket.events.js'
 import { Server } from 'socket.io'
@@ -33,9 +38,11 @@ export function initializeSocketServer(
 
   setSocketServer(io)
 
+  setNotificationSocketServer(io)
+
   io.use(authenticateSocket)
 
-  io.on('connection', (socket) => {
+  io.on('connection', async (socket) => {
     const user = socket.data.user
 
     const remainingTime =
@@ -61,6 +68,15 @@ export function initializeSocketServer(
     })
 
     registerQueueHandlers(socket)
+
+    try {
+      await socket.join(
+        notificationRoom(user.id)
+      )
+    } catch {
+      socket.disconnect(true)
+      return
+    }
 
     socket.emit('connection:ready', {
       userId: user.id,

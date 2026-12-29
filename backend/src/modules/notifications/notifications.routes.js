@@ -1,3 +1,7 @@
+import {
+  publishNotificationUpdate,
+} from '../../sockets/socket.notifications.js'
+
 import { Router } from 'express'
 
 import {
@@ -68,6 +72,12 @@ router.patch(
         req.user
       )
 
+    if (result.updatedCount > 0) {
+      await publishNotificationUpdate(
+        req.user.id
+      )
+    }
+
     res.json({
       message: 'Notifications marked as read',
       ...result,
@@ -89,6 +99,10 @@ router.patch(
         req.validated.id,
         req.user
       )
+
+    await publishNotificationUpdate(
+      req.user.id
+    )
 
     res.json({
       message: 'Notification marked as read',
