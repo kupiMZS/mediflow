@@ -862,6 +862,13 @@ load testing have not been established.
 
 ## Documentation
 
+### API and Engineering Documentation
+
+- [Interactive API Documentation](https://mediflow-6aqj.onrender.com/api/docs/) (pending deployment)
+- [API Guide](docs/API-GUIDE.md)
+- [Engineering Decisions](docs/ENGINEERING-DECISIONS.md)
+- [Business Assumptions and Limitations](docs/BUSINESS-ASSUMPTIONS-LIMITATIONS.md)
+
 ### Database and Architecture
 
 - [Database ERD](ERD.md)

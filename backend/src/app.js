@@ -28,6 +28,10 @@ import notificationRoutes from './modules/notifications/notifications.routes.js'
 
 import auditRoutes from './modules/audit/audit.routes.js'
 
+import swaggerUi from 'swagger-ui-express'
+import swaggerSpec from './config/swagger.js'
+
+
 const app = express()
 
 // Trust only the configured number of reverse proxy hops.
@@ -68,6 +72,20 @@ app.get('/api/health', async (req, res) => {
     })
   }
 })
+
+// Interactive API documentation
+app.get('/api/docs.json', (req, res) => {
+  res.json(swaggerSpec)
+})
+
+app.use(
+  '/api/docs',
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerSpec, {
+    explorer: true,
+    customSiteTitle: 'MediFlow API Documentation',
+  })
+)
 
 app.use('/api/auth', authRoutes)
 app.use('/api/queue', queueRoutes)
