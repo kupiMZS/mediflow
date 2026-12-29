@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import {
@@ -8,10 +8,12 @@ import {
   MapPin,
   Stethoscope,
   Ticket,
+  Activity,
 } from 'lucide-react'
 
 import api from '../../services/api'
 import PortalLayout from '../../components/shared/PortalLayout'
+import PatientQueueTracker from './PatientQueueTracker'
 
 import {
   Loading,
@@ -39,7 +41,43 @@ function AppointmentsContent() {
   const [busy, setBusy] = useState(false)
   const [cancelError, setCancelError] = useState('')
 
+  // MEDIFLOW_PATIENT_QUEUE
+
+  const [trackedId, setTrackedId] = useState(null)
+
+  const [currentTime, setCurrentTime] = useState(
+    () => Date.now()
+  )
+
   const cancelLock = useRef(false)
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(Date.now())
+    }, 15000)
+
+    return () => clearInterval(timer)
+  }, [])
+
+  const updateQueueSnapshot = useCallback(queue => {
+    setAppointments(current =>
+      current.map(item =>
+        item.id === queue.appointmentId
+          ? {
+              ...item,
+              status: queue.status,
+              checkedInAt: queue.checkedInAt,
+              calledAt: queue.calledAt,
+              completedAt: queue.completedAt,
+              session: {
+                ...item.session,
+                status: queue.session.status,
+              },
+            }
+          : item
+      )
+    )
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -94,7 +132,7 @@ function AppointmentsContent() {
 
   const activeCount = appointments.filter(a =>
     ['BOOKED', 'CHECKED_IN', 'IN_CONSULTATION'].includes(a.status) &&
-    new Date(a.session.endsAt) > new Date()
+    new Date(a.session.endsAt).getTime() > currentTime
   ).length
 
   const completedCount = appointments.filter(
@@ -123,7 +161,7 @@ function AppointmentsContent() {
           </h2>
 
           <p className="mt-2 text-sm text-slate-300">
-            Manage your bookings and consultation tickets.
+            Manage your bookings, consultation tickets and queue position.
           </p>
         </div>
 
@@ -136,7 +174,7 @@ function AppointmentsContent() {
         </Link>
       </section>
 
-      <div className="grid grid-cols-3 gap-3 sm:gap-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5">
 
         {[
           ['Active', activeCount, 'text-teal-600'],
@@ -173,7 +211,10 @@ function AppointmentsContent() {
         ].map(status => (
           <button
             key={status}
-            onClick={() => setFilter(status)}
+            onClick={() => {
+                setFilter(status)
+                setTrackedId(null)
+              }}
             className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
               filter === status
                 ? 'bg-slate-900 text-white'
@@ -203,14 +244,14 @@ function AppointmentsContent() {
             const canCancel =
               appointment.status === 'BOOKED' &&
               session.status === 'OPEN' &&
-              new Date(session.endsAt) > new Date()
+              new Date(session.endsAt).getTime() > currentTime
 
             return (
               <article
                 key={appointment.id}
                 className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
               >
-                <div className="flex items-center justify-between border-b border-slate-100 p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-5">
 
                   <div className="flex items-center gap-2 text-sm font-semibold">
                     <Ticket className="h-5 w-5 text-teal-600" />
@@ -264,16 +305,35 @@ function AppointmentsContent() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-5 py-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-4">
 
                   <p className="text-xs text-slate-400">
                     Ref: {appointment.id.slice(0, 8).toUpperCase()}
                   </p>
 
+                  <button
+                    type="button"
+                    disabled={busy}
+                    aria-expanded={trackedId === appointment.id}
+                    onClick={() => setTrackedId(current =>
+                      current === appointment.id
+                        ? null
+                        : appointment.id
+                    )}
+                    className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-3 py-2 text-xs font-semibold text-white hover:bg-teal-700 disabled:opacity-50"
+                  >
+                    <Activity className="h-4 w-4" />
+
+                    {trackedId === appointment.id
+                      ? 'Hide queue'
+                      : 'Track queue'}
+                  </button>
+
                   {canCancel && (
                     <button
                       onClick={() => {
                         setCancelError('')
+                        setTrackedId(null)
                         setSelected(appointment)
                       }}
                       className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50"
@@ -282,6 +342,14 @@ function AppointmentsContent() {
                     </button>
                   )}
                 </div>
+
+                {trackedId === appointment.id && (
+                  <PatientQueueTracker
+                    key={appointment.id}
+                    appointmentId={appointment.id}
+                    onSnapshot={updateQueueSnapshot}
+                  />
+                )}
               </article>
             )
           })}
