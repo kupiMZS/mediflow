@@ -47,6 +47,11 @@ const navigation = {
       path: '/admin/sessions',
       icon: CalendarDays,
     },
+    {
+      label: 'Audit logs',
+      path: '/admin/audit-logs',
+      icon: ShieldCheck,
+    },
   ],
   RECEPTIONIST: [
     {

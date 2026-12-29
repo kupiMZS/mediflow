@@ -316,6 +316,17 @@ export default function Dashboard() {
                   {description}
                 </p>
 
+                {user.role === 'ADMIN' &&
+                  title === 'Audit Logs' && (
+                    <PortalLink
+                      to="/admin/audit-logs"
+                      className="mt-5 inline-flex items-center gap-2 rounded-lg bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-700 transition hover:bg-teal-100"
+                    >
+                      Open audit logs
+                      <ArrowUpRight size={16} />
+                    </PortalLink>
+                  )}
+
                 {user.role === 'PATIENT' &&
                   title === 'Notifications' && (
                     <PortalLink

@@ -5,6 +5,13 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
+  {
+    ignores: [
+      '**/playwright-report/**',
+      '**/test-results/**',
+      '**/playwright/.cache/**',
+    ],
+  },
   globalIgnores(['dist']),
   {
     files: ['**/*.{js,jsx}'],
